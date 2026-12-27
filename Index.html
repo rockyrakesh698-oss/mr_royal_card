@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR Royal Card</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#1a1033;color:#fff;text-align:center}
+  header{padding:60px 20px 20px}
+  h1{font-size:2.4rem;color:#ffd166}
+  p.sub{opacity:.85;margin-top:10px}
+  .btns{margin:24px 0}
+  .btns a{display:inline-block;margin:6px;padding:14px 26px;border-radius:30px;background:#ffd166;color:#1a1033;font-weight:700;text-decoration:none}
+  .btns a.alt{background:transparent;border:2px solid #ffd166;color:#ffd166}
+  .stage{perspective:900px;display:flex;flex-wrap:wrap;justify-content:center;gap:24px;padding:30px 16px 60px}
+  .card{width:220px;height:240px;background:linear-gradient(145deg,#4b2c9b,#2a1766);border-radius:20px;padding:22px;transform:rotateY(-18deg) rotateX(6deg);transition:transform .5s;box-shadow:0 20px 40px rgba(0,0,0,.5);animation:float 4s ease-in-out infinite}
+  .card:hover{transform:rotateY(0) rotateX(0) scale(1.05)}
+  .card:nth-child(2){animation-delay:.5s}
+  .card:nth-child(3){animation-delay:1s}
+  .card:nth-child(4){animation-delay:1.5s}
+  .num{font-size:2.6rem;color:#ffd166;font-weight:800}
+  .card h3{margin:8px 0}
+  .card p{font-size:.9rem;opacity:.85}
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MR Royal Card</h1>
+  <p class="sub">Your shop's digital loyalty card. Scan 5 times, the 6th is free.</p>
+  <div class="btns">
+    <a href="login.html?role=customer">I am a customer</a>
+    <a class="alt" href="login.html?role=owner">I own a shop</a>
+  </div>
+</header>
+<section class="stage">
+  <div class="card"><div class="num">1</div><h3>Sign up</h3><p>Shop owner joins for Rs 299 a month. Customer signs up free.</p></div>
+  <div class="card"><div class="num">2</div><h3>Scan</h3><p>Customer scans the shop QR when they visit. Once every 12 hours.</p></div>
+  <div class="card"><div class="num">3</div><h3>Collect</h3><p>Customer checks the scan count anytime after login.</p></div>
+  <div class="card"><div class="num">4</div><h3>Reward</h3><p>After 5 scans, the 6th visit is free.</p></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login - MR Royal Card</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;background:#1a1033;color:#fff;display:flex;justify-content:center;padding:30px 16px}
+  .box{background:#2a1766;padding:26px;border-radius:18px;width:100%;max-width:380px}
+  h2{color:#ffd166;margin-bottom:14px}
+  input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:1rem}
+  button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:24px;background:#ffd166;font-weight:700;font-size:1rem}
+  #msg{margin-top:12px;color:#ff9aa2;min-height:20px}
+  a{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2 id="title">Login</h2>
+  <input id="name" placeholder="Your name" style="display:none">
+  <input id="shopname" placeholder="Shop name" style="display:none">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password (6+ characters)">
+  <button id="go">Login</button>
+  <p style="margin-top:12px"><a href="#" id="toggle">New here? Create account</a></p>
+  <div id="msg"></div>
+</div>
+<script>
+const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const params = new URLSearchParams(location.search);
+const role = params.get('role') === 'owner' ? 'owner' : 'customer';
+const next = params.get('next');
+let signup = false;
+
+const $ = id => document.getElementById(id);
+const msg = t => $('msg').textContent = t;
+
+function render(){
+  $('title').textContent = signup ? 'Create account' : 'Login';
+  $('go').textContent = signup ? 'Sign up' : 'Login';
+  $('name').style.display = signup ? 'block' : 'none';
+  $('shopname').style.display = (signup && role === 'owner') ? 'block' : 'none';
+  $('toggle').textContent = signup ? 'Already have an account? Login' : 'New here? Create account';
+}
+$('toggle').onclick = e => { e.preventDefault(); signup = !signup; render(); };
+
+async function goHome(){
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  const { data: p } = await sb.from('profiles').select('role').eq('id', user.id).single();
+  if (next) { location.href = next; return; }
+  if (p && p.role === 'admin') location.href = 'admin.html';
+  else if (p && p.role === 'owner') location.href = 'owner.html';
+  else location.href = 'customer.html';
+}
+
+$('go').onclick = async () => {
+  msg('');
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || password.length < 6) return msg('Enter email and a 6+ character password');
+
+  if (signup) {
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) return msg(error.message);
+    const user = data.user;
+    if (!data.session) return msg('Check your email to confirm, then login');
+    await sb.from('profiles').insert({ id: user.id, role, full_name: $('name').value });
+    if (role === 'owner') {
+      await sb.from('shops').insert({ owner_id: user.id, name: $('shopname').value || 'My Shop' });
+    }
+  } else {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return msg(error.message);
+  }
+  goHome();
+};
+
+render();
+goHome();
+</script>
+</body>
+</html>

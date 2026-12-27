@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan - MR Royal Card</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;background:#1a1033;color:#fff;text-align:center;padding:50px 20px}
+  .big{font-size:4rem}
+  #status{font-size:1.3rem;margin:16px 0}
+  .ok{color:#8affc1}.bad{color:#ff9aa2}
+  a{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="big" id="icon">&#8987;</div>
+<div id="status">Checking your visit...</div>
+<a href="customer.html">See my card</a>
+<script>
+const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const shopId = new URLSearchParams(location.search).get('shop');
+const show = (icon, text, cls) => {
+  document.getElementById('icon').innerHTML = icon;
+  const s = document.getElementById('status');
+  s.textContent = text; s.className = cls || '';
+};
+
+(async () => {
+  if (!shopId) return show('&#10060;', 'Invalid QR code', 'bad');
+
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) {
+    location.href = 'login.html?role=customer&next=' + encodeURIComponent(location.pathname + location.search);
+    return;
+  }
+
+  if (!navigator.geolocation) return show('&#10060;', 'Your phone does not support location', 'bad');
+
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { data, error } = await sb.rpc('do_scan', {
+      p_shop: shopId,
+      p_lat: pos.coords.latitude,
+      p_lng: pos.coords.longitude
+    });
+    if (error) return show('&#10060;', error.message, 'bad');
+    if (data.ok) show(data.free ? '&#127881;' : '&#9989;', data.msg + ' (' + data.count + ' of 5)', 'ok');
+    else show('&#10060;', data.msg, 'bad');
+  }, () => show('&#128205;', 'Please allow location to scan', 'bad'),
+  { enableHighAccuracy: true, timeout: 15000 });
+})();
+</script>
+</body>
+</html>

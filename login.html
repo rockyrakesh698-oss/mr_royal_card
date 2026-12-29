@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#100b1d;color:#fff;font:16px system-ui}.panel{width:min(100%,420px);padding:28px;border:1px solid #3a2a50;border-radius:22px;background:#1c142a}h1{color:#ffd166;margin:0 0 8px}.muted{color:#c8bfd3}input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #514263;font:inherit}input{background:#100b1d;color:#fff}button{background:#ffd166;color:#20142d;font-weight:800;border:0;cursor:pointer}.google{background:#fff;color:#202124;border:1px solid #dadce0;font-weight:700}.divider{text-align:center;color:#9b90a8;font-size:12px;margin:10px 0}a{color:#ffd166}#msg{min-height:24px;color:#ffb6b6}
 </style></head><body><main class="panel"><h1>Royal Reward Card</h1><p class="muted" id="intro">Sign in to continue.</p>
 <button type="button" id="google" class="google">Continue with Google</button><div class="divider">OR</div><form id="auth"><input id="name" autocomplete="name" placeholder="Your name" hidden><input id="email" type="email" autocomplete="email" required placeholder="Email address"><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Password (minimum 6 characters)"><button id="submit">Sign in</button></form>
-<p><a href="#" id="toggle">New customer? Create an account</a></p><p id="msg" role="status"></p><a href="index.html">← Home</a></main>
+<section style="border-top:1px solid #40304f;margin-top:18px;padding-top:14px"><p class="muted" style="font-size:13px">Shop owner quick login · SMS OTP</p><form id="phoneAuth"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 10-digit mobile number" pattern="\\+?[0-9]{10,13}" required><div id="otpWrap" hidden><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter SMS OTP" maxlength="8"></div><button type="submit" id="phoneSubmit">Send OTP</button></form><p class="muted" style="font-size:11px">SMS login requires phone authentication to be enabled in Supabase. Use the same owner phone registered with the shop.</p></section><p><a href="#" id="toggle">New customer? Create an account</a></p><p id="msg" role="status"></p><a href="index.html">← Home</a></main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
@@ -54,6 +54,17 @@ $('auth').onsubmit=async e=>{
   }
  }catch(err){$('msg').textContent=err.message||'Something went wrong.';}
  finally{busy=false;$('submit').disabled=false;}
+};
+let otpSent=false;
+$('phoneAuth').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;$('phoneSubmit').disabled=true;$('msg').textContent='';
+ try{
+  let phone=$('phone').value.trim().replace(/[\\s()-]/g,'');if(/^\\d{10}$/.test(phone))phone='+91'+phone;
+  if(!/^\\+[1-9]\\d{9,14}$/.test(phone))throw new Error('Enter a valid phone number with country code.');
+  if(!otpSent){const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});if(error)throw error;otpSent=true;$('otpWrap').hidden=false;$('phoneSubmit').textContent='Verify OTP';$('msg').textContent='OTP sent. Check your SMS.';}
+  else{const {data,error}=await sb.auth.verifyOtp({phone,token:$('otp').value.trim(),type:'sms'});if(error)throw error;if(!data.user)throw new Error('Phone verification did not return an account.');await destination(data.user);}
+ }catch(err){$('msg').textContent=err.message||'Phone login failed.';}
+ finally{busy=false;$('phoneSubmit').disabled=false;}
 };
 render();
 (async()=>{const {data:{user}}=await sb.auth.getUser();if(user)await destination(user);})();

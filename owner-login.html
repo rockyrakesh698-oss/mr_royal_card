@@ -8,7 +8,7 @@
 <div class="field"><label for="phone">10-Digit Mobile Number</label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" autocomplete="username" placeholder="Enter mobile number" required></div>
 <div class="field"><label for="pin">4-Digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="current-password" placeholder="••••" required></div>
 <button id="loginButton" type="submit">Login</button><p id="error" class="error" role="alert"></p></form>
-<p class="hint">Forgot or don't have a PIN? Contact Royal Reward Card Admin to set or reset your owner PIN.<br><a href="index.html">Back to Home</a></p></main>
+<p class="hint">Forgot your PIN? Contact Royal Reward Card Admin to reset it.<br>New shop? <a href="owner-register.html">Register your shop</a><br><a href="index.html">Back to Home</a></p></main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
 const K_SESSION='rrc_owner_session',K_SHOP='rrc_owner_shop_id',K_LOGIN='rrc_owner_logged_in';
@@ -25,5 +25,6 @@ $('loginForm').addEventListener('submit',async e=>{
  }catch(err){$('error').textContent=err.message||'Login failed. Please try again.';}
  finally{button.disabled=false;}
 });
+if(new URLSearchParams(location.search).get('registered')==='1')$('error').textContent='Shop registered. Admin activation is required before rewards become active.';
 if(localStorage.getItem(K_LOGIN)==='true'&&localStorage.getItem(K_SESSION)&&localStorage.getItem(K_SHOP))location.replace('owner.html');
 </script></body></html>

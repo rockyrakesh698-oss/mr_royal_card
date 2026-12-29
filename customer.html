@@ -74,10 +74,10 @@ async function afterLogin(){
  $('loginPanel').classList.add('hidden');
  renderOffer();
  await refreshCard();
- if(qrSecret&&!scanAttempted&&card.count<card.required){
-  scanAttempted=true;
-  if(cooldownUntil&&new Date(cooldownUntil).getTime()>Date.now())renderCooldown();
-  else await attemptStamp();
+ if(cooldownUntil&&new Date(cooldownUntil).getTime()>Date.now())renderCooldown();
+ else if(qrSecret&&card.count<card.required){
+  $('statusPanel').classList.remove('hidden');
+  $('statusPanel').innerHTML='<div class="cooldown">Your customer details are loaded. Tap <b>Verify Visit & Add Stamp</b> on your card when you are at the shop counter.</div>';
  }
 }
 function renderOffer(){
@@ -104,7 +104,8 @@ function renderCard(){
  $('cardPanel').classList.remove('hidden');
  const n=card.required,count=Math.min(card.count,n),remaining=Math.max(0,n-count),unlocked=count>=n;
  let slots='';for(let i=1;i<=n;i++)slots+='<div class="stamp '+(i<=count?'earned':'')+'">'+(i<=count?'<strong>✓</strong><small>STAMP</small>':'<strong>'+i+'</strong><small>VISIT</small>')+'</div>';
- $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p>';
+ $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p><p class="hint">Registered mobile: <b>'+esc(phone)+'</b></p>'+(qrSecret&&!unlocked?'<button class="btn" id="verifyVisit">Verify Visit & Add Stamp</button>':''); 
+ if($('verifyVisit'))$('verifyVisit').onclick=attemptStamp;
  if(unlocked){
   $('statusPanel').classList.remove('hidden');
   $('statusPanel').innerHTML='<div class="unlocked"><div style="font-size:35px">🏆</div><div class="eyebrow">ROYAL REWARD</div><h2>REWARD UNLOCKED!</h2><p><b>'+esc(shop.reward_text||'Special Reward')+'</b></p><p>'+esc(shop.offer_description||'Show this screen to the shop owner to redeem your reward.')+'</p><button class="btn" id="showClaim">Show to Shop Owner to Claim</button><div class="claimshow hidden" id="claimShow"><div class="eyebrow">CUSTOMER REWARD PASS</div><div class="big">REWARD READY</div><p>'+esc(phone)+'</p><p>'+esc(shop.name)+'</p><p>'+esc(shop.reward_text||'Special Reward')+'</p><small>Shop Owner: search this mobile number and confirm redemption in Owner Panel.</small></div></div>';

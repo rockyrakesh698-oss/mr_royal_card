@@ -172,19 +172,19 @@ function renderPlanControls(){
  const host=$('planControls');if(!host)return;
  const raw=($('planSearch')?.value||'').trim();
  if(!raw){host.innerHTML='<div class="empty">Enter owner mobile number and tap Search Shop Details.</div>';return;}
- const q=raw.toLowerCase(),digits=raw.replace(/\\D/g,'');
+ const q=raw.toLowerCase(),digits=raw.replace(/\D/g,'');
  const matches=shops.filter(s=>{
   if(s.archived_at)return false;
-  const owner=String(s.owner_phone||'').replace(/\\D/g,''),wa=String(s.whatsapp_phone||'').replace(/\\D/g,'');
+  const owner=String(s.owner_phone||'').replace(/\D/g,''),wa=String(s.whatsapp_phone||'').replace(/\D/g,'');
   return (digits.length>=5&&(owner.includes(digits)||wa.includes(digits)))||[s.name,s.owner_name,s.shop_code,s.id].some(v=>String(v||'').toLowerCase().includes(q));
  });
  const msg=$('planSearchMsg');
  if(msg)msg.textContent=matches.length===1?'1 shop found. Full details shown below.':matches.length?matches.length+' shops found. Please enter the complete mobile number to show one exact shop.':'No shop found for this number or search.';
- const exact=digits.length>=10?matches.filter(s=>String(s.owner_phone||'').replace(/\\D/g,'')===digits||String(s.whatsapp_phone||'').replace(/\\D/g,'')===digits):matches;
+ const exact=digits.length>=10?matches.filter(s=>String(s.owner_phone||'').replace(/\D/g,'')===digits||String(s.whatsapp_phone||'').replace(/\D/g,'')===digits):matches;
  const list=digits.length>=10?exact:matches;
  if(list.length!==1){host.innerHTML='<div class="empty">'+(list.length?'Multiple shops match. Enter the full 10-digit owner mobile number.':'No matching shop found. Check the mobile number and try again.')+'</div>';return;}
  const s=list[0],active=!!s.is_active&&!!s.expires_on&&s.expires_on>=today();
- const rawPhone=String(s.owner_phone||s.whatsapp_phone||'').trim(),phone=rawPhone.replace(/\\D/g,'');
+ const rawPhone=String(s.owner_phone||s.whatsapp_phone||'').trim(),phone=rawPhone.replace(/\D/g,'');
  const detail=(label,value)=>'<div class="meta"><b>'+label+':</b> '+esc(value||'—')+'</div>';
  host.innerHTML='<article class="shop"><div class="shophead"><div><b class="shopname">'+esc(s.name)+'</b><div class="meta">Shop ID: '+esc(s.shop_code||s.id)+'</div></div><span class="pill '+(active?'green':'red')+'">'+(active?'PLAN ACTIVE':'PLAN DEACTIVATED / EXPIRED')+'</span></div>'+
  '<h3>Shop Owner Full Details</h3>'+detail('Owner Name',s.owner_name)+detail('Owner Mobile',s.owner_phone)+'<div class="actions">'+(s.owner_phone?'<a class="btn dark small" href="tel:'+esc(String(s.owner_phone).replace(/[^0-9+]/g,''))+'">Call Owner</a>':'')+(phone.length===10?'<a class="btn dark small" href="https://wa.me/91'+encodeURIComponent(phone)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>'+

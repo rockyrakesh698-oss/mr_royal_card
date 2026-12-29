@@ -136,7 +136,7 @@ function renderShops(){
   return match&&(!cat||s.category===cat)&&(!q||hay.includes(q));
  });
  $('shops').innerHTML=arr.length?arr.map(s=>{
-  const st=status(s),p=s.plan_duration_months?s.plan_duration_months+' Months':'Not activated',planActive=!!s.expires_on&&s.expires_on>=today();
+  const st=status(s),p=s.plan_duration_months?s.plan_duration_months+' Months':'Not activated',planActive=!!s.is_active&&!!s.expires_on&&s.expires_on>=today();
   return '<article class="shop"><div class="shophead"><div><div class="shopname">'+esc(s.name)+'</div><div class="meta">Shop ID: '+esc(s.shop_code||s.id)+'</div></div><span class="pill '+st[1]+'">'+st[0]+'</span></div>'+
    '<div class="meta"><b>Owner:</b> '+esc(s.owner_name||'—')+' · '+esc(s.owner_phone||'—')+'</div>'+
    '<div class="meta"><b>Address:</b> '+esc(s.address||'—')+'</div>'+
@@ -243,7 +243,7 @@ function qr(el,url){el.innerHTML='';if(typeof QRCode!=='function'){el.textConten
 function renderQrs(){
  if(!$('qrs'))return;
  $('qrs').innerHTML=slots.length?slots.map((s,i)=>{
-  const shop=shops.find(x=>x.id===s.shop_id),planActive=!!shop?.expires_on&&shop.expires_on>=today(),accessActive=!!shop?.is_active;
+  const shop=shops.find(x=>x.id===s.shop_id),accessActive=!!shop?.is_active,planActive=accessActive&&!!shop?.expires_on&&shop.expires_on>=today();
   return '<article class="slot"><b>'+esc(s.slot_code)+'</b><div class="meta">'+(shop?'Assigned · '+esc(shop.name):'Unassigned')+'</div>'+
    '<div class="meta"><b>QR / Shop Status:</b> <span class="pill '+(shop&&accessActive?'greenTxt':'redTxt')+'">'+(shop?(accessActive?'Active':'Deactivated'):'Deactivated · Unassigned')+'</span>'+
    (shop?' · <b>Plan:</b> <span class="'+(planActive?'greenTxt':'redTxt')+'">'+(planActive?'Active':'Expired')+'</span><br><b>Expiry:</b> '+dateIST(shop.expires_on):'')+'</div>'+

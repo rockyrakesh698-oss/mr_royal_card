@@ -14,6 +14,11 @@
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
 let user=null,shop=null,qrUrl='',stampCustomer=null;
+const BUSINESS_CATEGORIES={"Food & Dining":["Hotel","Restaurant","Family Dining","Fast Food / Quick Bite","Biryani Point","Cloud Kitchen","Tiffin Center","Bakery","Sweets & Snacks Shop","Meat / Seafood Shop","Pickle / Homemade Food Store"],"Drinks & Cafes":["Tea Point","Coffee Shop / Cafe","Juice Center","Milkshake / Lassi Point","Ice Cream Parlour"],"Grocery & Daily Needs":["Kirana Store","Super Market","Provision Store","Organic / Dry Fruits Store","Dairy / Milk Parlour","Fruits & Vegetables Shop"],"Beauty & Wellness":["Saloon (Men's)","Beauty Parlour (Women's)","Unisex Salon & Spa","Nail / Makeup Studio","Gym & Fitness Center"],"Retail & Other Services":["Medical / Pharmacy","Mobile & Accessories Shop","Clothing / Boutique","Footwear Store","Car / Bike Wash & Detailing","Pet Shop / Grooming","Opticals","Laundry / Dry Cleaning","Stationery & Gift Shop","Custom / Other"]};
+const categoryOptions=(selected='')=>'<option value="">Choose category</option>'+Object.keys(BUSINESS_CATEGORIES).map(c=>'<option value="'+esc(c)+'" '+(c===selected?'selected':'')+'>'+esc(c)+'</option>').join('');
+const subCategoryOptions=(category,selected='')=>(BUSINESS_CATEGORIES[category]||[]).map(s=>'<option value="'+esc(s)+'" '+(s===selected?'selected':'')+'>'+esc(s)+'</option>').join('');
+const categoryBadge=(c,s)=>'<span class="pill business-badge">'+esc(c||'Category pending')+(s?' · '+esc(s):'')+'</span>';
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const indiaDate=v=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v));
@@ -22,15 +27,15 @@ async function init(){
  $('message').textContent='';
  const {data:{user:u},error}=await sb.auth.getUser();if(error)throw error;
  if(!u){location.replace('login.html?role=owner');return;}user=u;$('who').textContent='Signed in: '+(u.phone||u.email||'Shop owner');
- const {data,error:se}=await sb.from('shops').select('id,name,category,expires_on,reward_after,reward_text,address,owner_phone,monthly_price').eq('owner_id',u.id).limit(1);
+ const {data,error:se}=await sb.from('shops').select('id,name,category,sub_category,expires_on,reward_after,reward_text,address,owner_phone,monthly_price').eq('owner_id',u.id).limit(1);
  if(se)throw se;if(!data?.length){await registerShop();return;}shop=data[0];await renderDashboard();
 }
 async function registerShop(){
- const {data:cats,error}=await sb.from('categories').select('name').order('name');if(error)throw error;
  $('app').innerHTML='<section class="panel"><h3>Register your shop</h3><p class="muted">Enter your shop details. Admin approval is required to activate the ₹300/month plan.</p><form id="reg"><div class="field"><label>Shop name</label><input id="rname" required maxlength="100"></div><div class="field"><label>Full shop address</label><input id="raddress" required minlength="5"></div><div class="field"><label>Owner WhatsApp number (10 digits)</label><input id="rphone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10"></div><div class="field"><label>Shop category</label><select id="rcat" required><option value="">Choose category</option>'+(cats||[]).map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</select></div><div class="formrow"><div class="field"><label>Latitude</label><input id="rlat" type="number" step="any" required></div><div class="field"><label>Longitude</label><input id="rlng" type="number" step="any" required></div></div><button type="button" class="secondary" id="locate">Use shop location</button><p class="hint">Allow location permission while standing at your shop.</p><button type="submit">Submit shop registration</button></form></section>';
+ $('rcat').onchange=()=>{$('rsubcat').innerHTML='<option value="">Choose sub-category</option>'+subCategoryOptions($('rcat').value);$('rsubcat').disabled=!$('rcat').value;};
  $('locate').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{$('rlat').value=p.coords.latitude;$('rlng').value=p.coords.longitude;},()=>{$('message').textContent='Please allow location access or enter coordinates.';});
  $('reg').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{
-  const {data:id,error}=await sb.rpc('create_my_shop',{p_name:$('rname').value.trim(),p_category:$('rcat').value,p_lat:Number($('rlat').value),p_lng:Number($('rlng').value),p_reward_type:'free_item',p_reward_text:'Free reward',p_reward_after:5});if(error)throw error;
+  const {data:id,error}=await sb.rpc('create_my_shop',{p_name:$('rname').value.trim(),p_category:$('rcat').value,p_lat:Number($('rlat').value),p_lng:Number($('rlng').value),p_reward_type:'free_item',p_reward_text:'Free reward',p_reward_after:5,p_sub_category:$('rsubcat').value});if(error)throw error;
   const {error:up}=await sb.rpc('owner_update_shop_details',{p_shop:id,p_address:$('raddress').value.trim(),p_phone:$('rphone').value.trim()});if(up)throw up;await init();
  }catch(err){$('message').textContent=err.message||'Registration failed.';b.disabled=false;}};
 }
@@ -69,7 +74,7 @@ async function editDetails(){
 }
 function printSticker(){
  if(!qrUrl){$('message').textContent='Shop QR is not ready yet.';return;}
- $('printShop').textContent=shop.name;$('printAddress').textContent=shop.address||'';$('printPhone').textContent=shop.owner_phone?'WhatsApp: '+shop.owner_phone:'';
+ $('printShop').textContent=shop.name;$('printBusinessType').textContent=(shop.category||'')+(shop.sub_category?' · '+shop.sub_category:'');$('printAddress').textContent=shop.address||'';$('printPhone').textContent=shop.owner_phone?'WhatsApp: '+shop.owner_phone:'';
  $('printqr').innerHTML='';new QRCode($('printqr'),{text:qrUrl,width:220,height:220});
  setTimeout(()=>window.print(),300);
 }

@@ -65,6 +65,17 @@ function fillSubs(catId,subId,selected=''){const cat=$(catId).value;$(subId).inn
 function status(s){if(!s.is_active||!s.expires_on||s.expires_on<today())return ['Expired / Suspended','bad'];const days=Math.ceil((new Date(s.expires_on+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);if(days<=7)return ['Expiring Soon','warn'];return ['Active','good'];}
 function showGate(title,info){$('gate').classList.remove('hidden');$('dashboard').classList.add('hidden');$('gateTitle').textContent=title;$('gateInfo').textContent=info;}
 async function init(){
+ // Recovery mode is deliberately handled before any WebAuthn/passkey calls.
+ // This keeps PIN recovery usable when the browser reports an invalid passkey domain.
+ const params=new URLSearchParams(location.search);
+ if(params.get('recover')==='true'){
+  $('identity').textContent='Admin PIN recovery';
+  showGate('Reset Admin PIN','Use your Master Recovery Code to set a new 4-digit Admin PIN. No passkey or domain verification is needed.');
+  $('passkeyAction').classList.add('hidden');
+  $('setupLink').classList.add('hidden');
+  $('forgotPinModal').classList.remove('hidden');
+  return;
+ }
  const {data:{user:u}}=await sb.auth.getUser();user=u;
  if(!user){
   $('identity').textContent='Passkey login';

@@ -22,7 +22,7 @@
 </main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const params=new URLSearchParams(location.search),qrCode=params.get('code'),qrSecret=params.get('key');let shopId=params.get('shop');
+const params=new URLSearchParams(location.search),rawShop=params.get('shop'),qrCode=params.get('code')||(/^SHOP[0-9]+$/i.test(rawShop||'')?rawShop:null),qrSecret=params.get('key');let shopId=qrCode?null:rawShop;
 const $=id=>document.getElementById(id),PHONE_KEY='rrc_customer_phone';
 let shop=null,user=null,phone='',scanAttempted=false,cooldownUntil=null,timer=null,card={count:0,required:5,lastActivity:null};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

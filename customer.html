@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#110d12">
 <title>Royal Reward Card</title>
 <meta name="description" content="Royal Reward Card — premium digital loyalty cards, verified visits and customer rewards for local shops.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <style>
 :root{--bg:#100d10;--panel:#1c171b;--panel2:#251c21;--line:#49343c;--gold:#f4c45e;--gold2:#ffe6a2;--red:#c52e3e;--white:#fff;--muted:#c9bdc0;--green:#9ce2b4}
@@ -16,8 +16,9 @@ html{scroll-behavior:smooth}button,a,input,select,textarea{-webkit-tap-highlight
 </head>
 <body><main class="wrap">
 <header class="brand"><div class="crown">R</div><div class="eyebrow">ROYAL REWARD CARD</div><h1>VISIT. COLLECT. REDEEM.</h1><div class="muted" style="font-size:12px">Your loyalty deserves a royal reward.</div></header>
-<section class="panel" id="shopPanel"><div class="muted">Loading shop details…</div></section>
-<section class="panel hidden" id="loginPanel"><h2 style="margin:0 0 5px;color:var(--gold2)">Your reward card</h2><p class="muted" style="margin-top:0">Enter your 10-digit mobile number to create or view your card. No password or OTP.</p><form id="phoneForm"><div class="field"><label for="phone">WhatsApp / Mobile Number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required></div><button class="btn" id="continueBtn" type="submit">Continue to My Card</button></form><p class="hint">Your card is saved to this phone and browser. Keep using the same device/browser to access it.</p><p class="msg" id="loginMsg"></p></section>
+<section class="panel" id="scanPanel"><div class="eyebrow">STEP 1 · SCAN SHOP QR</div><h2 style="margin:6px 0;color:var(--gold2)">Scan the Shop Owner QR</h2><p class="muted">First scan the original QR sticker displayed at the shop counter. After the shop is verified, you can enter your mobile number.</p><button class="btn" id="startScan" type="button">Open Camera & Scan QR</button><div id="qr-reader" style="width:100%;margin-top:14px"></div><p class="msg" id="scanMsg" role="status"></p></section>
+<section class="panel hidden" id="shopPanel"><div class="muted">Loading shop details…</div></section>
+<section class="panel hidden" id="loginPanel"><h2 style="margin:0 0 5px;color:var(--gold2)">Your reward card</h2><p class="muted" style="margin-top:0">Shop QR verified. Enter your 10-digit mobile number to create or view your card.</p><form id="phoneForm"><div class="field"><label for="phone">WhatsApp / Mobile Number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required></div><button class="btn" id="continueBtn" type="submit">Continue to My Card</button></form><p class="hint">Your card is saved to this phone and browser. Keep using the same device/browser to access it.</p><p class="msg" id="loginMsg"></p></section>
 <section class="panel hidden" id="offerPanel"></section>
 <section class="panel hidden" id="cardPanel"></section>
 <section class="panel hidden" id="statusPanel"></section>
@@ -31,6 +32,31 @@ let shop=null,user=null,phone='',scanAttempted=false,cooldownUntil=null,timer=nu
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const offerLabel=t=>({free_item:'Free Item',discount:'Discount',custom_offer:'Custom Offer'}[t]||'Special Offer');
 function message(el,text){$(el).textContent=text;}
+let qrScanner=null;
+function showScanner(){
+ $('scanPanel').classList.remove('hidden');$('shopPanel').classList.add('hidden');
+ ['loginPanel','offerPanel','cardPanel','statusPanel'].forEach(id=>$(id).classList.add('hidden'));
+ $('startScan').onclick=startQrScanner;
+}
+async function startQrScanner(){
+ const b=$('startScan');b.disabled=true;message('scanMsg','Opening camera…');
+ try{
+  if(!window.Html5Qrcode)throw new Error('QR scanner could not load. Check your internet connection and refresh.');
+  if(!qrScanner)qrScanner=new Html5Qrcode('qr-reader');
+  const cameras=await Html5Qrcode.getCameras();
+  if(!cameras.length)throw new Error('No camera found on this device.');
+  const camera=cameras.find(x=>/back|rear|environment/i.test(x.label))||cameras[cameras.length-1];
+  await qrScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},async decoded=>{
+   try{
+    const target=new URL(decoded);
+    if(target.origin!==location.origin||!target.pathname.endsWith('/customer.html')||!target.searchParams.get('shop')||!target.searchParams.get('key'))throw new Error('This is not a valid Royal Reward Card shop QR. Scan the QR sticker from the shop owner.');
+    await qrScanner.stop();location.href=target.href;
+   }catch(e){message('scanMsg',e.message||'Invalid shop QR. Please scan again.');}
+  },()=>{});
+  message('scanMsg','Camera is ready. Point it at the Shop Owner QR sticker.');
+ }catch(e){message('scanMsg',e.message||'Could not start camera. Allow camera permission and try again.');}
+ finally{b.disabled=false;}
+}
 function showInactive(){
  $('shopPanel').innerHTML='<div class="inactive"><div style="font-size:42px">🔒</div><h2>Card Temporarily Inactive</h2><p class="muted">This shop reward QR is inactive or its monthly plan has expired.</p><b>Please contact Shop Owner.</b></div>';
  ['loginPanel','offerPanel','cardPanel','statusPanel'].forEach(id=>$(id).classList.add('hidden'));
@@ -41,8 +67,8 @@ async function fetchShopInfo(){
  const {data,error}=await sb.rpc('customer_shop_info',{p_shop:shopId});if(error)throw error;return data;
 }
 async function loadShop(){
- if(!shopId&&!qrCode){$('shopPanel').innerHTML='<div class="msg">Invalid QR link. Shop ID is missing.</div>';return;}
- if(qrCode&&!qrSecret){$('shopPanel').innerHTML='<div class="msg">Invalid QR code. Please scan the original sticker.</div>';return;}
+ if(!shopId||!qrSecret){showScanner();return;}
+ $('scanPanel').classList.add('hidden');$('shopPanel').classList.remove('hidden');$('shopPanel').innerHTML='<div class="muted">Verifying shop QR…</div>';
  const data=await fetchShopInfo();
  if(!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
  shop=data;shopId=data.id||null;

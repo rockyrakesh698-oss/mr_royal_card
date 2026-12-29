@@ -7,7 +7,7 @@ const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=i
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){
  const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html?role=owner');return;}currentUser=user;$('identity').textContent=user.email;
- const {data:shops,error}=await sb.from('shops').select('id,name,category,reward_after,reward_text,expires_on,lat,lng').eq('owner_id',user.id).order('created_at',{ascending:true});
+ const {data:shops,error}=await sb.from('shops').select('id,name,category,reward_after,reward_text,expires_on').eq('owner_id',user.id).order('created_at',{ascending:true});
  if(error)throw error;
  if(!shops?.length){await showCreate();return;}
  const shop=shops[0],active=shop.expires_on>=new Date().toISOString().slice(0,10);

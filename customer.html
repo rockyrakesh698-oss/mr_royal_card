@@ -21,7 +21,7 @@ html{scroll-behavior:smooth}button,a,input,select,textarea{-webkit-tap-highlight
 <section class="panel hidden" id="offerPanel"></section>
 <section class="panel hidden" id="cardPanel"></section>
 <section class="panel hidden" id="statusPanel"></section>
-<div class="footer">POWERED BY <b>ROYAL REWARD CARD</b><br>One stamp per shop every 12 hours · Terms apply</div>
+<div class="footer">POWERED BY <b>ROYAL REWARD CARD</b><br><span id="cooldownPolicy">One stamp per shop every 12 hours · Terms apply</span></div>
 </main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -46,6 +46,7 @@ async function loadShop(){
  const data=await fetchShopInfo();
  if(!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
  shop=data;shopId=data.id||null;
+ $('cooldownPolicy').textContent=shopId==='eb6d9b1b-1075-4f97-a0fb-95705425544c'?'DEMO MODE: one stamp every 10 seconds for this shop only · Other shops: 12 hours':'One stamp per shop every 12 hours · Terms apply';
  if(!shop.id){$('shopPanel').innerHTML='<div class="eyebrow">ROYAL REWARD CARD</div><h2 class="shopname">'+esc(qrCode||'Pre-made QR')+'</h2>';showInactive();return;}
  const mapQuery=encodeURIComponent([shop.name,shop.address].filter(Boolean).join(', '));
  const visitButton=shop.address?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+mapQuery+'" target="_blank" rel="noopener">📍 Visit Shop — Get Directions</a>':'';
@@ -109,7 +110,8 @@ async function refreshCard(){
  const rewardTime=rewards.length?new Date(rewards[rewards.length-1].claimed_at).getTime():0;
  const lastActivity=Math.max(lastScan,rewardTime)||null;
  card={count:validScans.length,required:Math.max(1,Number(shop.reward_after)||5),lastActivity};
- cooldownUntil=lastActivity?new Date(lastActivity+12*60*60*1000).toISOString():null;
+ const cooldownMs=shopId==='eb6d9b1b-1075-4f97-a0fb-95705425544c'?10*1000:12*60*60*1000;
+ cooldownUntil=lastActivity?new Date(lastActivity+cooldownMs).toISOString():null;
  renderCard();
 }
 function renderCard(){

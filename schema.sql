@@ -73,3 +73,58 @@ as $function$
  )
 $function$;
 commit;
+
+
+-- CATEGORY MANAGER EXTENSIONS (2026-12)
+-- Adds safe active flags and ordering while preserving legacy category IDs.
+alter table public.categories add column if not exists is_active boolean not null default true;
+alter table public.categories add column if not exists sort_order integer not null default 100;
+alter table public.category_items add column if not exists is_active boolean not null default true;
+alter table public.category_items add column if not exists sort_order integer not null default 100;
+
+create or replace function public.rrc_admin_manage_category(
+ p_action text,
+ p_category_id bigint default null,
+ p_category_name text default null,
+ p_subcategory_id bigint default null,
+ p_subcategory_name text default null,
+ p_sort_order integer default 100
+) returns jsonb
+language plpgsql security definer set search_path=''
+as $function$
+declare v_name text; v_id bigint; v_old text;
+begin
+ if not coalesce(public.admin_is_unlocked(),false) then raise exception 'Admin session is locked or expired.'; end if;
+ if p_action='add_category' then
+  if nullif(trim(p_category_name),'') is null then raise exception 'Category name is required.'; end if;
+  insert into public.categories(name,sort_order,is_active) values(trim(p_category_name),p_sort_order,true) returning id into v_id;
+  return jsonb_build_object('ok',true,'id',v_id);
+ elsif p_action='rename_category' then
+  select name into v_old from public.categories where id=p_category_id for update;
+  if v_old is null then raise exception 'Category not found.'; end if;
+  update public.categories set name=trim(p_category_name) where id=p_category_id returning id into v_id;
+  update public.shops set category=trim(p_category_name) where category=v_old;
+ elsif p_action='toggle_category' then
+  update public.categories set is_active=not is_active where id=p_category_id returning name into v_name;
+  if v_name is null then raise exception 'Category not found.'; end if;
+ elsif p_action='add_subcategory' then
+  if not exists(select 1 from public.categories where id=p_category_id) then raise exception 'Category not found.'; end if;
+  if nullif(trim(p_subcategory_name),'') is null then raise exception 'Sub-category name is required.'; end if;
+  insert into public.category_items(category_id,name,sort_order,is_active) values(p_category_id,trim(p_subcategory_name),p_sort_order,true) returning id into v_id;
+  return jsonb_build_object('ok',true,'id',v_id);
+ elsif p_action='rename_subcategory' then
+  select name into v_old from public.category_items where id=p_subcategory_id and category_id=p_category_id for update;
+  if v_old is null then raise exception 'Sub-category not found.'; end if;
+  update public.category_items set name=trim(p_subcategory_name) where id=p_subcategory_id and category_id=p_category_id returning id into v_id;
+  select name into v_name from public.categories where id=p_category_id;
+  update public.shops set sub_category=trim(p_subcategory_name) where category=v_name and sub_category=v_old;
+ elsif p_action='toggle_subcategory' then
+  update public.category_items set is_active=not is_active where id=p_subcategory_id and category_id=p_category_id returning name into v_name;
+  if v_name is null then raise exception 'Sub-category not found.'; end if;
+ else raise exception 'Unsupported category action.';
+ end if;
+ return jsonb_build_object('ok',true,'id',coalesce(v_id,p_category_id));
+end
+$function$;
+revoke all on function public.rrc_admin_manage_category(text,bigint,text,bigint,text,integer) from public;
+grant execute on function public.rrc_admin_manage_category(text,bigint,text,bigint,text,integer) to authenticated;

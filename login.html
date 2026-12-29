@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Royal Reward Card</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#100b1d;color:#fff;font:16px system-ui}.panel{width:min(100%,420px);padding:28px;border:1px solid #3a2a50;border-radius:22px;background:#1c142a}h1{color:#ffd166;margin:0 0 8px}.muted{color:#c8bfd3}input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #514263;font:inherit}input{background:#100b1d;color:#fff}button{background:#ffd166;color:#20142d;font-weight:800;border:0;cursor:pointer}a{color:#ffd166}#msg{min-height:24px;color:#ffb6b6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#100b1d;color:#fff;font:16px system-ui}.panel{width:min(100%,420px);padding:28px;border:1px solid #3a2a50;border-radius:22px;background:#1c142a}h1{color:#ffd166;margin:0 0 8px}.muted{color:#c8bfd3}input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #514263;font:inherit}input{background:#100b1d;color:#fff}button{background:#ffd166;color:#20142d;font-weight:800;border:0;cursor:pointer}.google{background:#fff;color:#202124;border:1px solid #dadce0;font-weight:700}.divider{text-align:center;color:#9b90a8;font-size:12px;margin:10px 0}a{color:#ffd166}#msg{min-height:24px;color:#ffb6b6}
 </style></head><body><main class="panel"><h1>Royal Reward Card</h1><p class="muted" id="intro">Sign in to continue.</p>
-<form id="auth"><input id="name" autocomplete="name" placeholder="Your name" hidden><input id="email" type="email" autocomplete="email" required placeholder="Email address"><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Password (minimum 6 characters)"><button id="submit">Sign in</button></form>
+<button type="button" id="google" class="google">Continue with Google</button><div class="divider">OR</div><form id="auth"><input id="name" autocomplete="name" placeholder="Your name" hidden><input id="email" type="email" autocomplete="email" required placeholder="Email address"><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Password (minimum 6 characters)"><button id="submit">Sign in</button></form>
 <p><a href="#" id="toggle">New customer? Create an account</a></p><p id="msg" role="status"></p><a href="index.html">← Home</a></main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
@@ -13,6 +13,19 @@ const intendedRole=params.get('role')==='owner'?'owner':'customer';let signup=fa
 const safeNext=()=>{const n=params.get('next');return n&&n.startsWith('/')&&!n.startsWith('//')&&!n.includes('\\')?n:null};
 function render(){ $('name').hidden=!signup;$('submit').textContent=signup?'Create account':'Sign in';$('toggle').textContent=signup?'Already registered? Sign in':'New customer? Create an account';$('intro').textContent=signup?(intendedRole==='owner'?'Create your account, then register your shop.':'Create your free customer account.'):'Sign in securely to your reward card.'; }
 $('toggle').onclick=e=>{e.preventDefault();signup=!signup;render();};
+$('google').onclick=async()=>{
+ if(busy)return;busy=true;$('google').disabled=true;$('msg').textContent='';
+ try{
+  const {error}=await sb.auth.signInWithOAuth({
+   provider:'google',
+   options:{
+    redirectTo:location.origin+'/login.html',
+    queryParams:{prompt:'select_account'}
+   }
+  });
+  if(error)throw error;
+ }catch(err){$('msg').textContent=err.message||'Google sign-in could not start.';busy=false;$('google').disabled=false;}
+};
 async function destination(user){
  const next=safeNext();if(next){location.replace(next);return;}
  const {data:admins}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();

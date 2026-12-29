@@ -156,26 +156,39 @@ function renderShops(){
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>archiveShopById(b.dataset.delete));
 }
 async function setShopPlanAccess(id,active,trigger=null){
- if(!id){alert('Please select a shop first.');return;}
- const shop=shops.find(x=>String(x.id)===String(id));
- if(!shop){alert('Selected shop not found. Please refresh the Admin page.');return;}
- const prompt=active?'Activate '+shop.name+'? This starts a fresh one-month plan from today.':'Deactivate '+shop.name+' now? QR/shop access stops immediately and the plan becomes Expired.';
- if(!window.confirm(prompt))return;
- const originalText=trigger?trigger.textContent:'';
+ const showResult=message=>{
+  const el=$('appMsg');
+  if(el){el.textContent=message;el.style.color=message.startsWith('SUCCESS')?'#8de0a7':'#ffe4a0';el.scrollIntoView({behavior:'smooth',block:'center'});}
+ };
+ if(!id){showResult('Choose a shop first.');return;}
+ let shop=shops.find(x=>String(x.id)===String(id));
+ if(!shop){showResult('Shop details are not loaded. Tap Refresh Data and try again.');return;}
+ const action=active?'ACTIVATE':'DEACTIVATE';
+ const question=active?'Start a fresh one-month plan for '+shop.name+' and enable its QR?':'Stop QR access for '+shop.name+' and mark its plan expired?';
+ if(!window.confirm(question))return;
+ const oldText=trigger?trigger.textContent:'';
  if(trigger){trigger.disabled=true;trigger.textContent=active?'Activating…':'Deactivating…';}
+ showResult('Updating '+shop.name+'… please wait.');
  try{
+  const {data:unlocked,error:unlockError}=await sb.rpc('admin_is_unlocked');
+  if(unlockError)throw unlockError;
+  if(unlocked!==true)throw Error('Admin session is locked or expired. Log in again.');
   const {data,error}=await sb.rpc('admin_set_shop_active',{p_shop:id,p_active:active});
   if(error)throw error;
-  if(data!==active)throw Error('Server did not confirm the change. Returned: '+JSON.stringify(data));
-  try{await loadShops();await loadSlots();await loadStats();}
-  catch(refreshError){console.error('Dashboard refresh after access update:',refreshError);}
-  const message=active?shop.name+' is ACTIVE. QR access enabled. One-month plan started.':shop.name+' is DEACTIVATED. QR access stopped and plan expired.';
-  alert(message);
+  if(data!==active)throw Error('Database did not confirm the '+action+' request. Returned value: '+JSON.stringify(data));
+  await loadShops();
+  await loadSlots();
+  await loadStats();
+  const updated=shops.find(x=>String(x.id)===String(id));
+  if(!updated||Boolean(updated.is_active)!==active)throw Error('Database accepted the request, but refreshed shop status does not match. Tap Refresh Data and check the shop.');
+  renderQrs();
+  showResult('SUCCESS: '+shop.name+' is '+(active?'ACTIVE. QR access enabled; plan expiry set to '+dateIST(updated.expires_on)+'.':'DEACTIVATED. QR access stopped; plan marked expired.'));
  }catch(e){
   console.error('Shop access update failed:',e);
-  alert('ACCESS UPDATE FAILED\n'+[e.message,e.details,e.hint,e.code].filter(Boolean).join('\n'));
+  const detail=[e.message,e.details,e.hint,e.code].filter(Boolean).join(' · ');
+  showResult('FAILED: '+(detail||'Unknown error. Refresh the page and log in again.'));
  }finally{
-  if(trigger){trigger.disabled=false;trigger.textContent=originalText;}
+  if(trigger){trigger.disabled=false;trigger.textContent=oldText;}
  }
 }
 let aiTasks=[];
@@ -244,12 +257,12 @@ function renderQrs(){
  slots.forEach((s,i)=>qr($('slotQr'+i),slotUrl(s)));
  document.querySelectorAll('[data-assign]').forEach(b=>b.onclick=()=>assignQr(Number(b.dataset.assign)));
  document.querySelectorAll('[data-choice-edit]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceEdit).value;if(!id){say('appMsg','Choose a shop first, then tap Edit Selected Shop.');return;}editShop(id);});
- document.querySelectorAll('[data-choice-start]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceStart).value;if(!id){say('appMsg','Choose a shop first, then tap QR Active.');return;}setShopPlanAccess(id,true);});
- document.querySelectorAll('[data-choice-expire]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceExpire).value;if(!id){say('appMsg','Choose a shop first, then tap QR Deactivated.');return;}setShopPlanAccess(id,false);});
+ document.querySelectorAll('[data-choice-start]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceStart).value;if(!id){say('appMsg','Choose a shop first, then tap QR Active.');return;}setShopPlanAccess(id,true,b);});
+ document.querySelectorAll('[data-choice-expire]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceExpire).value;if(!id){say('appMsg','Choose a shop first, then tap QR Deactivated.');return;}setShopPlanAccess(id,false,b);});
  document.querySelectorAll('[data-unassign]').forEach(b=>b.onclick=()=>unassignQr(Number(b.dataset.unassign)));
  document.querySelectorAll('[data-deleteqr]').forEach(b=>b.onclick=()=>deleteQr(Number(b.dataset.deleteqr)));
- document.querySelectorAll('[data-qr-start]').forEach(b=>b.onclick=()=>setShopPlanAccess(b.dataset.qrStart,true));
- document.querySelectorAll('[data-qr-expire]').forEach(b=>b.onclick=()=>setShopPlanAccess(b.dataset.qrExpire,false));
+ document.querySelectorAll('[data-qr-start]').forEach(b=>b.onclick=()=>setShopPlanAccess(b.dataset.qrStart,true,b));
+ document.querySelectorAll('[data-qr-expire]').forEach(b=>b.onclick=()=>setShopPlanAccess(b.dataset.qrExpire,false,b));
  document.querySelectorAll('[data-qr-edit]').forEach(b=>b.onclick=()=>editShop(b.dataset.qrEdit));
 }
 function slotUrl(s){const u=new URL('customer.html',location.href);if(s.shop_id)u.searchParams.set('shop',s.shop_id);else{u.searchParams.set('shop',s.slot_code);u.searchParams.set('key',s.qr_secret);}return u.href;}

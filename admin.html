@@ -1,103 +1,124 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100b1d"><title>Admin Dashboard · Royal Reward Card</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120d0e"><title>Super Admin · Royal Reward Card</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="config.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#100b1d;--panel:#1d152a;--line:#40304f;--gold:#ffd166;--muted:#bdb2ca;--red:#ff8d9b;--green:#8ee0b0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#241632 0,var(--bg) 55%);color:#fff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0 22px}.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffe39a,#d79b29);display:grid;place-items:center;color:#21162a;font-size:24px;font-weight:900}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:800}.top h1{font-size:24px;margin:0}.muted{color:var(--muted)}button,input{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:#21162a;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.btn-secondary{background:#332541;color:#fff;border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.stat,.panel{background:linear-gradient(145deg,#241a32,#191222);border:1px solid var(--line);border-radius:17px;padding:17px}.stat small{display:block;color:var(--muted);font-weight:650}.stat strong{display:block;font-size:29px;margin-top:6px;color:var(--gold)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:25px 0 12px}.section-head h2{font-size:19px;margin:0}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools input{background:#100b1d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#fff;min-width:220px}.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shop{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.shop h3{margin:0 0 4px;font-size:17px}.shop-meta{color:var(--muted);font-size:13px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#100b1d;color:#fff}.pills{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.pill{font-size:12px;padding:4px 9px;border-radius:999px;background:#30243c;color:#e6d8f3}.pill.good{color:var(--green);background:#173326}.pill.bad{color:var(--red);background:#3a202b}.metrics{display:flex;gap:18px;flex-wrap:wrap;color:#eee;font-size:13px;margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.notice{padding:14px;border:1px dashed #69537b;border-radius:13px;color:var(--muted);background:#1a1324}.error{color:#ffb5b5}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700}.empty{text-align:center;padding:25px;color:var(--muted)}a{color:var(--gold)}footer{padding:25px 0;color:var(--muted);font-size:12px}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-grid{grid-template-columns:1fr}}@media(max-width:420px){.wrap{padding:15px}.stat strong{font-size:24px}.top h1{font-size:20px}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div class="brand"><div class="mark">R</div><div><div class="eyebrow">ROYAL REWARD CARD</div><h1>Admin Dashboard</h1><div id="identity" class="muted">Checking secure access…</div></div></div><div class="tools"><button class="btn-secondary" id="refresh">Refresh</button><button id="logout">Sign out</button></div></header>
-<p id="message" role="status" class="error"></p>
-<section class="stats" aria-label="Business overview">
-<div class="stat"><small>Total shops</small><strong id="totalShops">—</strong></div><div class="stat"><small>Active shops</small><strong id="activeShops">—</strong></div><div class="stat"><small>Expired shops</small><strong id="expiredShops">—</strong></div><div class="stat"><small>Unique customers</small><strong id="customers">—</strong></div><div class="stat"><small>Visits today</small><strong id="todayVisits">—</strong></div>
+:root{--bg:#100d0e;--panel:#1d1718;--line:#49353a;--gold:#f4c45e;--gold2:#ffe7a5;--red:#c72f42;--muted:#c8b9bb;--green:#8fdda9;--bad:#ff9ca6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#48212a 0,#171114 45%,var(--bg) 78%);color:#fff;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1250px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 20px}.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffe8a7,#bd842a);display:grid;place-items:center;color:#21150d;font-size:25px;font-weight:1000}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:900}.top h1{margin:0;font-size:23px}.muted{color:var(--muted)}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 13px;background:linear-gradient(135deg,#ffe8a7,#d09a37);color:#24170d;font-weight:850;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:#33262a;color:#fff;border:1px solid var(--line)}.danger{background:#51232c;color:#ffdce0;border:1px solid #87404b}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.stat,.panel,.shop{background:linear-gradient(145deg,#261d20,#191416);border:1px solid var(--line);border-radius:16px;padding:16px}.stat small{display:block;color:var(--muted);font-weight:700}.stat strong{display:block;color:var(--gold2);font-size:27px;margin-top:5px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 12px}.head h2{font-size:18px;margin:0}.tools,.actions{display:flex;gap:8px;flex-wrap:wrap}.tools input,.tools select,.field input,.field select,.field textarea{background:#110d0f;color:#fff;border:1px solid #60454c;border-radius:10px;padding:10px 11px;min-width:0}.tools input{min-width:200px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shop h3{margin:0;font-size:17px}.meta{font-size:12px;color:var(--muted)}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#382b30;color:#eadde0;font-size:11px;font-weight:800;margin:3px 4px 3px 0}.good{background:#173a29;color:#a9f0bf}.warn{background:#473719;color:#ffe2a0}.bad{background:#4a2028;color:#ffb3bc}.field{margin:9px 0}.field label{display:block;color:var(--muted);font-size:12px;font-weight:750;margin:0 0 5px}.field input,.field select,.field textarea{width:100%}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.formgrid .wide{grid-column:1/-1}.notice{padding:13px;border:1px dashed #72565d;border-radius:12px;color:var(--muted)}.msg{min-height:22px;color:#ffbfc4;margin:8px 0}.slotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.slot{background:#191315;border:1px solid var(--line);border-radius:13px;padding:12px}.slot strong{color:var(--gold2)}.qr{background:#fff;padding:8px;width:max-content;border-radius:8px;margin:10px auto}.slot .actions button,.shop .actions button{font-size:12px;padding:8px 10px}.hidden{display:none!important}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:14px;z-index:10}.modalbox{width:min(100%,650px);max-height:92vh;overflow:auto;background:#21191c;border:1px solid #6b4e55;border-radius:18px;padding:18px}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.modalhead h2{margin:0;color:var(--gold2)}.login{max-width:420px;margin:8vh auto}.login h2{color:var(--gold2)}.qrprint{display:none}@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:13px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.top h1{font-size:19px}.stat strong{font-size:23px}}
+@media print{body{background:#fff;color:#000}.wrap,.modal{display:none!important}.qrprint{display:block!important;color:#111;text-align:center;width:3.5in;border:2px solid #c59a42;padding:18px;margin:0 auto;font-family:Arial}.qrprint h1{font-size:20px}.qrprint .qr{margin:12px auto}.qrprint p{font-size:12px}}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">R</div><div><div class="eyebrow">ROYAL REWARD CARD</div><h1>Super Admin Panel</h1><div id="identity" class="muted">Checking admin access…</div></div></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button class="danger" id="logout">Logout</button></div></header>
+<div id="message" class="msg" role="status"></div>
+<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><form id="pinForm" class="hidden"><div class="field"><label id="pinLabel">6-digit Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div><div class="field hidden" id="currentPinWrap"><label>Current Admin PIN</label><input id="currentPin" type="password" inputmode="numeric" maxlength="6"></div><button id="pinSubmit" type="submit">Unlock dashboard</button></form><a href="login.html?next=%2Fadmin.html%3Fadmin%3Dtrue" id="signinLink" class="hidden">Sign in with approved Admin account</a></section>
+<div id="dashboard" class="hidden">
+<section class="stats">
+<div class="stat"><small>Total shops</small><strong id="total">0</strong></div>
+<div class="stat"><small>Active paid shops</small><strong id="active">0</strong></div>
+<div class="stat"><small>Expired / inactive</small><strong id="expired">0</strong></div>
+<div class="stat"><small>Monthly revenue estimate</small><strong id="revenue">₹0</strong></div>
 </section>
-<div class="section-head"><h2>Shop management</h2><div class="tools"><input id="search" type="search" placeholder="Search shop or category…" aria-label="Search shops"><select id="categoryFilter" aria-label="Filter by business category"><option value="">All business categories</option><option>Food & Dining</option><option>Drinks & Cafes</option><option>Grocery & Daily Needs</option><option>Beauty & Wellness</option><option>Retail & Other Services</option></select></div></div>
-<section id="shops" class="shop-grid"><div class="notice">Loading shop data…</div></section>
-<div class="section-head"><h2>Recent customer activity</h2><span class="muted">Latest recorded visits</span></div>
-<section class="panel table-wrap"><table><thead><tr><th>Customer</th><th>Shop</th><th>Visit time</th><th>Visits at shop</th></tr></thead><tbody id="activity"><tr><td colspan="4" class="empty">Loading activity…</td></tr></tbody></table></section>
-<div class="section-head"><h2>Customer approvals</h2></div><section class="notice">Customer approval queue is not connected yet. This version does not invent or display approval records until a secure approval-request table and approval workflow are implemented.</section>
-<footer>Admin-only area · Shop owner and customer records are protected by Supabase access policies. <a href="index.html">Return to home</a></footer>
+<div class="head"><h2>Shop management</h2><div class="tools"><input id="search" type="search" placeholder="Search name, code, owner phone"><select id="filter"><option value="">All categories</option><option>Food & Dining</option><option>Drinks & Cafes</option><option>Grocery & Daily Needs</option><option>Beauty & Wellness</option><option>Retail & Other Services</option></select></div></div>
+<section id="shops" class="grid"><div class="notice">Loading shops…</div></section>
+<div class="head"><h2>Pre-made QR codes</h2><button id="newSlot">+ Generate next QR</button></div>
+<p class="muted">Unused QR stickers stay inactive. Select an unused code while creating a shop to activate it.</p>
+<section id="slots" class="slotgrid"><div class="notice">Loading QR slots…</div></section>
+<div class="head"><h2>Activate / Add New Shop</h2></div>
+<section class="panel"><form id="createForm"><div class="formgrid">
+<div class="field"><label>Shop ID / QR code</label><select id="shopCode" required></select></div>
+<div class="field"><label>Shop name</label><input id="shopName" required minlength="2" maxlength="100"></div>
+<div class="field"><label>Owner name</label><input id="ownerName" required></div>
+<div class="field"><label>Owner 10-digit mobile</label><input id="ownerPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required></div>
+<div class="field"><label>Owner 4-digit login PIN</label><input id="ownerPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
+<div class="field wide"><label>Shop address</label><textarea id="address" rows="2" required></textarea></div>
+<div class="field"><label>Business category</label><select id="category" required></select></div>
+<div class="field"><label>Sub-category</label><select id="subcategory" required></select></div>
+<div class="field"><label>Default offer type</label><select id="rewardType"><option value="free_item">Free Item</option><option value="discount">Discount</option><option value="custom_offer">Custom Offer</option></select></div>
+<div class="field"><label>Offer title</label><input id="rewardText" placeholder="e.g. Free coffee"></div>
+<div class="field wide"><label>Offer description</label><textarea id="offerDescription" rows="2" placeholder="Offer details"></textarea></div>
+<div class="field"><label>Required stamps</label><input id="rewardAfter" type="number" min="1" max="100" value="5" required></div>
+<div class="field"><label>Monthly plan</label><input value="₹300 / 30 days · starts after payment" disabled></div>
+</div><button id="createBtn" type="submit">Create shop & activate QR slot</button></form></section>
+<div class="head"><h2>Admin security</h2><button class="secondary" id="changePinBtn">Change Admin PIN</button></div>
+<p class="muted">Admin PIN is verified by Supabase and protected by a 5-attempt / 15-minute lockout. Your approved Supabase Admin account remains the primary access control.</p>
+</div>
 </main>
+<div id="editModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2>Edit shop details</h2><button class="secondary" id="closeEdit">Close</button></div><form id="editForm"><input id="editId" type="hidden"><div class="formgrid">
+<div class="field"><label>Shop name</label><input id="editName" required></div><div class="field"><label>Owner name</label><input id="editOwnerName" required></div>
+<div class="field"><label>Owner phone</label><input id="editPhone" inputmode="numeric" maxlength="10" required></div><div class="field"><label>Shop address</label><input id="editAddress" required></div>
+<div class="field"><label>Category</label><select id="editCategory"></select></div><div class="field"><label>Sub-category</label><select id="editSubcategory"></select></div>
+<div class="field"><label>Offer type</label><select id="editRewardType"><option value="free_item">Free Item</option><option value="discount">Discount</option><option value="custom_offer">Custom Offer</option></select></div>
+<div class="field"><label>Offer title</label><input id="editRewardText"></div><div class="field wide"><label>Offer description</label><textarea id="editOfferDescription" rows="2"></textarea></div>
+<div class="field"><label>Required stamps</label><input id="editRewardAfter" type="number" min="1" max="100" required></div>
+</div><button type="submit" id="saveEdit">Save shop details</button></form></div></div>
+<section class="qrprint" id="printArea"><div class="eyebrow">ROYAL REWARD CARD</div><h1 id="printName">SHOP</h1><p id="printCode"></p><div class="qr" id="printQr"></div><h3>SCAN · VISIT · COLLECT STAMPS</h3><p id="printOffer"></p><p id="printAddress"></p><small>One verified stamp per shop every 12 hours.</small></section>
 <script>
-const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
-let allShops=[],allScans=[],allProfiles=[],busy=false;
-const BUSINESS_CATEGORIES={"Food & Dining":["Hotel","Restaurant","Family Dining","Fast Food / Quick Bite","Biryani Point","Cloud Kitchen","Tiffin Center","Bakery","Sweets & Snacks Shop","Meat / Seafood Shop","Pickle / Homemade Food Store"],"Drinks & Cafes":["Tea Point","Coffee Shop / Cafe","Juice Center","Milkshake / Lassi Point","Ice Cream Parlour"],"Grocery & Daily Needs":["Kirana Store","Super Market","Provision Store","Organic / Dry Fruits Store","Dairy / Milk Parlour","Fruits & Vegetables Shop"],"Beauty & Wellness":["Saloon (Men's)","Beauty Parlour (Women's)","Unisex Salon & Spa","Nail / Makeup Studio","Gym & Fitness Center"],"Retail & Other Services":["Medical / Pharmacy","Mobile & Accessories Shop","Clothing / Boutique","Footwear Store","Car / Bike Wash & Detailing","Pet Shop / Grooming","Opticals","Laundry / Dry Cleaning","Stationery & Gift Shop","Custom / Other"]};
-const categoryOptions=(selected='')=>'<option value="">Choose category</option>'+Object.keys(BUSINESS_CATEGORIES).map(c=>'<option value="'+esc(c)+'" '+(c===selected?'selected':'')+'>'+esc(c)+'</option>').join('');
-const subCategoryOptions=(category,selected='')=>'<option value="">Choose sub-category</option>'+(BUSINESS_CATEGORIES[category]||[]).map(s=>'<option value="'+esc(s)+'" '+(s===selected?'selected':'')+'>'+esc(s)+'</option>').join('');
-
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id),CATS={"Food & Dining":["Hotel","Restaurant","Family Dining","Fast Food / Quick Bite","Biryani Point","Cloud Kitchen","Tiffin Center","Bakery","Sweets & Snacks Shop","Meat / Seafood Shop","Pickle / Homemade Food Store"],"Drinks & Cafes":["Tea Point","Coffee Shop / Cafe","Juice Center","Milkshake / Lassi Point","Ice Cream Parlour"],"Grocery & Daily Needs":["Kirana Store","Super Market","Provision Store","Organic / Dry Fruits Store","Dairy / Milk Parlour","Fruits & Vegetables Shop"],"Beauty & Wellness":["Saloon (Men's)","Beauty Parlour (Women's)","Unisex Salon & Spa","Nail / Makeup Studio","Gym & Fitness Center"],"Retail & Other Services":["Medical / Pharmacy","Mobile & Accessories Shop","Clothing / Boutique","Footwear Store","Car / Bike Wash & Detailing","Pet Shop / Grooming","Opticals","Laundry / Dry Cleaning","Stationery & Gift Shop","Custom / Other"]};
+let user=null,shops=[],slots=[],pinSetup=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayIndia=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const dateText=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
-function stats(){
- const today=todayIndia(),active=allShops.filter(s=>s.expires_on&&s.expires_on>=today),expired=allShops.filter(s=>!s.expires_on||s.expires_on<today);
- $('totalShops').textContent=allShops.length;$('activeShops').textContent=active.length;$('expiredShops').textContent=expired.length;
- $('customers').textContent=new Set(allScans.map(x=>x.customer_id)).size;
- $('todayVisits').textContent=allScans.filter(x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.scanned_at))===today).length;
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const setMsg=t=>$('message').textContent=t||'';
+function fillCategories(catId,subId,cat='',sub=''){ $(catId).innerHTML=Object.keys(CATS).map(x=>'<option value="'+esc(x)+'" '+(x===cat?'selected':'')+'>'+esc(x)+'</option>').join('');fillSubs(catId,subId,sub);}
+function fillSubs(catId,subId,selected=''){const cat=$(catId).value;$(subId).innerHTML=(CATS[cat]||[]).map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(x)+'</option>').join('');}
+function status(s){if(!s.is_active||!s.expires_on||s.expires_on<today())return ['Expired / Suspended','bad'];const days=Math.ceil((new Date(s.expires_on+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);if(days<=7)return ['Expiring Soon','warn'];return ['Active','good'];}
+function showGate(title,info,mode){$('gate').classList.remove('hidden');$('dashboard').classList.add('hidden');$('gateTitle').textContent=title;$('gateInfo').textContent=info;$('pinForm').classList.toggle('hidden',!mode);$('signinLink').classList.toggle('hidden',mode||!!user);$('currentPinWrap').classList.add('hidden');$('adminPin').value='';$('pinLabel').textContent=mode==='setup'?'Create a 6-digit Admin PIN':'6-digit Admin PIN';$('pinSubmit').textContent=mode==='setup'?'Save Admin PIN':'Unlock dashboard';pinSetup=mode==='setup';}
+async function init(){
+ const {data:{user:u}}=await sb.auth.getUser();user=u;
+ if(!user){$('identity').textContent='Not signed in';showGate('Admin sign-in required','Sign in with the approved Supabase Admin account first.',false);$('signinLink').classList.remove('hidden');return;}
+ const {data:member,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;if(!member){$('identity').textContent='Access denied';showGate('Access denied','This Supabase account is not listed as an approved administrator.',false);return;}
+ $('identity').textContent='Approved admin · '+(user.email||user.id.slice(0,8));
+ const {data:st,error:se}=await sb.rpc('admin_pin_status');if(se)throw se;
+ const key='rrc_admin_unlock_'+user.id,until=Number(localStorage.getItem(key)||0);
+ if(st?.has_pin&&until>Date.now()){await openDashboard();return;}
+ showGate(st?.has_pin?'Admin PIN required':'Set your Admin PIN',st?.has_pin?'Enter your 6-digit PIN to continue.':'First-time setup: create a private 6-digit Admin PIN.',st?.has_pin?'verify':'setup');
 }
-function renderShops(){
- const q=$('search').value.trim().toLowerCase(),filter=$('categoryFilter').value,list=allShops.filter(s=>(s.name+' '+(s.category||'')+' '+(s.sub_category||'')).toLowerCase().includes(q)&&(!filter||s.category===filter));
- if(!list.length){$('shops').innerHTML='<div class="notice">No matching shops found.</div>';return;}
- $('shops').innerHTML=list.map(s=>{
-  const isActive=s.expires_on&&s.expires_on>=todayIndia(),visits=allScans.filter(x=>x.shop_id===s.id),unique=new Set(visits.map(x=>x.customer_id)).size,repeats=Math.max(0,visits.length-unique);
-  return '<article class="shop"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3>'+esc(s.name)+'</h3><div class="shop-meta">'+esc(s.category||'Shop')+' · '+(s.owner_phone?'Owner mobile '+esc(s.owner_phone):'Owner mobile not set')+'</div></div><span class="pill '+(isActive?'good':'bad')+'">'+(isActive?'Active':'Expired / inactive')+'</span></div><div class="pills"><span class="pill">'+esc(s.category||'Category not set')+(s.sub_category?' · '+esc(s.sub_category):'')+'</span><span class="pill">Expires: '+esc(s.expires_on||'Not set')+'</span><span class="pill">Reward after '+esc(s.reward_after||5)+' visits</span></div><div class="metrics"><span><b>'+unique+'</b> customers</span><span><b>'+visits.length+'</b> visits</span><span><b>'+repeats+'</b> repeat visits</span></div><div class="field"><label>Business category</label><select data-category-for="'+s.id+'">'+categoryOptions(s.category)+'</select></div><div class="field"><label>Business sub-category</label><select data-subcategory-for="'+s.id+'">'+subCategoryOptions(s.category,s.sub_category)+'</select></div><div class="field"><label>Owner mobile number (10 digits)</label><input type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" data-owner-phone-for="'+s.id+'" value="'+esc(s.owner_phone||'')+'" placeholder="Owner mobile number"></div><div class="field"><label>Set / reset 4-digit owner PIN</label><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" data-owner-pin-for="'+s.id+'" placeholder="New 4-digit PIN"></div><div class="actions"><button class="btn-secondary" data-set-owner-pin="'+s.id+'">Save owner login</button><button class="btn-secondary" data-save-category="'+s.id+'">Save business type</button><button data-shop="'+s.id+'" data-months="1">+1 month</button><button data-shop="'+s.id+'" data-months="3">+3 months</button><button data-shop="'+s.id+'" data-months="12">+12 months</button></div></article>';
- }).join('');
- document.querySelectorAll('button[data-shop]').forEach(b=>b.onclick=()=>activate(b));
- document.querySelectorAll('select[data-category-for]').forEach(sel=>sel.onchange=()=>{const id=sel.dataset.categoryFor,sub=document.querySelector('select[data-subcategory-for="'+id+'"]');sub.innerHTML=subCategoryOptions(sel.value);});
- document.querySelectorAll('button[data-save-category]').forEach(b=>b.onclick=()=>saveBusinessType(b));
- document.querySelectorAll('button[data-set-owner-pin]').forEach(b=>b.onclick=()=>setOwnerPin(b));
-}
-function renderActivity(){
- const recent=[...allScans].sort((a,b)=>new Date(b.scanned_at)-new Date(a.scanned_at)).slice(0,30);
- if(!recent.length){$('activity').innerHTML='<tr><td colspan="4" class="empty">No visits recorded yet.</td></tr>';return;}
- const names=Object.fromEntries(allProfiles.map(p=>[p.user_id,p.full_name]));
- const shopNames=Object.fromEntries(allShops.map(s=>[s.id,s.name]));
- const perShopCustomer={};for(const x of allScans){const k=x.shop_id+':'+x.customer_id;perShopCustomer[k]=(perShopCustomer[k]||0)+1;}
- $('activity').innerHTML=recent.map(x=>'<tr><td>'+esc(names[x.customer_id]||('Customer '+x.customer_id.slice(0,8)))+'</td><td>'+esc(shopNames[x.shop_id]||'Shop')+'</td><td>'+esc(dateText(x.scanned_at))+'</td><td>'+perShopCustomer[x.shop_id+':'+x.customer_id]+'</td></tr>').join('');
-}
-async function setOwnerPin(btn){
- const id=btn.dataset.setOwnerPin,phone=document.querySelector('input[data-owner-phone-for="'+id+'"]').value.trim(),pin=document.querySelector('input[data-owner-pin-for="'+id+'"]').value;
- if(!/^[0-9]{10}$/.test(phone)||!/^[0-9]{4}$/.test(pin)){$('message').textContent='Enter a 10-digit mobile number and a 4-digit PIN.';return;}
- btn.disabled=true;try{const {data,error}=await sb.rpc('admin_set_owner_pin',{p_shop:id,p_phone:phone,p_pin:pin});if(error)throw error;document.querySelector('input[data-owner-pin-for="'+id+'"]').value='';$('message').textContent=data?.message||'Owner login saved.';await loadData();}
- catch(e){$('message').textContent=e.message||'Could not save owner login.';btn.disabled=false;}
-}
-async function saveBusinessType(btn){
- const id=btn.dataset.saveCategory,category=document.querySelector('select[data-category-for="'+id+'"]').value,sub=document.querySelector('select[data-subcategory-for="'+id+'"]').value;
- if(!category||!sub){$('message').textContent='Choose both a business category and sub-category.';return;}
- btn.disabled=true;try{const {error}=await sb.rpc('admin_update_shop_business_type',{p_shop:id,p_category:category,p_sub_category:sub});if(error)throw error;$('message').textContent='Business category updated.';await loadData();}
- catch(e){$('message').textContent=e.message||'Could not save business type.';btn.disabled=false;}
-}
-async function activate(btn){
- if(busy)return;const months=Number(btn.dataset.months);if(!confirm('Activate this shop for '+months+' month(s)?'))return;
- busy=true;btn.disabled=true;$('message').textContent='';
+$('pinForm').onsubmit=async e=>{e.preventDefault();const pin=$('adminPin').value;if(!/^[0-9]{6}$/.test(pin))return;
+ $('pinSubmit').disabled=true;setMsg('');
  try{
-  const id=btn.dataset.shop,category=document.querySelector('select[data-category-for="'+id+'"]')?.value,sub=document.querySelector('select[data-subcategory-for="'+id+'"]')?.value;
-  if(!category||!sub)throw new Error('Choose a business category and sub-category before activating this shop.');
-  const {error:categoryError}=await sb.rpc('admin_update_shop_business_type',{p_shop:id,p_category:category,p_sub_category:sub});if(categoryError)throw categoryError;
-  const {data,error}=await sb.rpc('admin_activate',{p_shop:id,p_months:months});if(error)throw error;$('message').textContent='Business type saved and subscription activated successfully.';await loadData();}
- catch(e){$('message').textContent=e.message||'Could not update subscription.';btn.disabled=false;}
- finally{busy=false;}
-}
+  if(pinSetup){const {error}=await sb.rpc('admin_set_pin',{p_pin:pin,p_current_pin:null});if(error)throw error;localStorage.setItem('rrc_admin_unlock_'+user.id,String(Date.now()+8*60*60*1000));await openDashboard();}
+  else{const {data,error}=await sb.rpc('admin_verify_pin',{p_pin:pin});if(error)throw error;if(!data?.ok){if(data?.locked_until)throw new Error('Too many attempts. Try again after '+new Date(data.locked_until).toLocaleTimeString());throw new Error('Incorrect Admin PIN. Attempts left: '+(data?.remaining_attempts??'0'));}localStorage.setItem('rrc_admin_unlock_'+user.id,String(Date.now()+8*60*60*1000));await openDashboard();}
+ }catch(err){$('gateInfo').textContent=err.message||'PIN verification failed.';$('adminPin').value='';}
+ finally{$('pinSubmit').disabled=false;}
+};
+async function openDashboard(){$('gate').classList.add('hidden');$('dashboard').classList.remove('hidden');fillCategories('category','subcategory');fillCategories('editCategory','editSubcategory');await loadData();}
 async function loadData(){
- $('message').textContent='';$('shops').innerHTML='<div class="notice">Loading shop data…</div>';
- const {data:{user},error:userError}=await sb.auth.getUser();if(userError)throw userError;
- if(!user){location.replace('login.html?next=%2Fadmin.html');return;}
- const {data:admin,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
- if(adminError)throw adminError;if(!admin){$('identity').textContent='Access denied';$('shops').innerHTML='<div class="notice">This account is not an administrator. Sign in with the approved admin account.</div>';return;}
- $('identity').textContent='Signed in: '+(user.email||'Admin account');
- const [shopRes,scanRes,profileRes,phoneRes]=await Promise.all([
-  sb.from('shops').select('id,name,owner_id,expires_on,category,sub_category,reward_after,created_at').order('created_at',{ascending:false}),
-  sb.from('scans').select('shop_id,customer_id,scanned_at').order('scanned_at',{ascending:false}).limit(5000),
-  sb.from('profiles').select('user_id,full_name'),
-  sb.rpc('admin_shop_owner_phones')
- ]);
- if(shopRes.error)throw shopRes.error;if(scanRes.error)throw scanRes.error;if(phoneRes.error)throw phoneRes.error;
- const ownerPhones=Object.fromEntries((phoneRes.data||[]).map(x=>[x.shop_id,x.owner_phone]));
- allShops=(shopRes.data||[]).map(s=>({...s,owner_phone:ownerPhones[s.id]||''}));allScans=scanRes.data||[];allProfiles=profileRes.error?[]:(profileRes.data||[]);
- stats();renderShops();renderActivity();
+ setMsg('');const [sr,qr]=await Promise.all([sb.from('shops').select('id,shop_code,name,owner_name,owner_phone,address,category,sub_category,reward_after,reward_type,reward_text,offer_description,expires_on,is_active,created_at,monthly_price').order('created_at',{ascending:false}),sb.rpc('admin_list_qr_slots')]);
+ if(sr.error)throw sr.error;if(qr.error)throw qr.error;shops=sr.data||[];slots=qr.data||[];renderStats();renderShops();renderSlots();renderCodeOptions();
 }
-$('search').addEventListener('input',renderShops);$('categoryFilter').addEventListener('change',renderShops);
-$('refresh').onclick=()=>loadData().catch(e=>$('message').textContent=e.message||'Dashboard refresh failed.');
-$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('login.html');};
-loadData().catch(e=>{$('message').textContent=e.message||'Could not load admin dashboard.';$('shops').innerHTML='<div class="notice">Dashboard data could not be loaded. Check your admin access and database policies, then refresh.</div>';});
+function renderStats(){const active=shops.filter(s=>status(s)[0]==='Active'||status(s)[0]==='Expiring Soon');const paid=shops.filter(s=>s.is_active&&s.expires_on&&s.expires_on>=today());$('total').textContent=shops.length;$('active').textContent=paid.length;$('expired').textContent=shops.length-paid.length;$('revenue').textContent='₹'+(paid.length*300).toLocaleString('en-IN');}
+function renderShops(){
+ const q=$('search').value.toLowerCase().trim(),f=$('filter').value;
+ const list=shops.filter(s=>([s.name,s.shop_code,s.owner_phone,s.owner_name,s.category,s.sub_category].join(' ').toLowerCase().includes(q))&&(!f||s.category===f));
+ if(!list.length){$('shops').innerHTML='<div class="notice">No matching shops found.</div>';return;}
+ $('shops').innerHTML=list.map(s=>{const [label,cls]=status(s);return '<article class="shop"><div style="display:flex;justify-content:space-between;gap:10px"><div><h3>'+esc(s.name)+'</h3><div class="meta">'+esc(s.shop_code||'No code')+' · '+esc(s.owner_name||'Owner name not set')+'</div></div><span class="pill '+cls+'">'+label+'</span></div><div class="meta">'+esc(s.category||'')+' · '+esc(s.sub_category||'')+'</div><div class="pills"><span class="pill">Owner: '+esc(s.owner_phone||'—')+'</span><span class="pill">Expires: '+esc(s.expires_on||'—')+'</span><span class="pill">₹'+Number(s.monthly_price||300)+'/month</span><span class="pill">'+Number(s.reward_after||5)+' stamps</span></div><div class="meta">'+esc(s.address||'')+'</div><div class="actions" style="margin-top:12px"><button data-edit="'+s.id+'">Edit Shop</button><button data-extend="'+s.id+'">+30 Days (Paid ₹300)</button><button class="secondary" data-toggle="'+s.id+'" data-active="'+(!s.is_active)+'">'+(s.is_active?'Suspend':'Activate')+'</button><button class="secondary" data-print="'+s.shop_code+'">Print QR</button><button class="secondary" data-reset="'+s.id+'">Reset Owner PIN</button></div></article>';}).join('');
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editShop(b.dataset.edit));
+ document.querySelectorAll('[data-extend]').forEach(b=>b.onclick=()=>extendShop(b.dataset.extend));
+ document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleShop(b.dataset.toggle,b.dataset.active==='true'));
+ document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>printSlot(b.dataset.print));
+ document.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>resetOwnerPin(b.dataset.reset));
+}
+function renderSlots(){
+ $('slots').innerHTML=slots.map(s=>{const url=qrUrl(s.slot_code,s.qr_secret),used=!!s.shop_id;return '<article class="slot"><strong>'+esc(s.slot_code)+'</strong><div class="meta">'+(used?'Assigned: '+esc(s.shop_name||'Shop'):'Pre-made · Inactive')+'</div><div class="qr" id="qr_'+esc(s.slot_code)+'"></div><div class="actions"><button class="secondary" data-download="'+esc(s.slot_code)+'">Download QR</button><button class="secondary" data-slot-print="'+esc(s.slot_code)+'">Print sticker</button></div></article>';}).join('');
+ slots.forEach(s=>new QRCode($('qr_'+s.slot_code),{text:qrUrl(s.slot_code,s.qr_secret),width:132,height:132}));
+ document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>downloadSlot(b.dataset.download));
+ document.querySelectorAll('[data-slot-print]').forEach(b=>b.onclick=()=>printSlot(b.dataset.slotPrint));
+}
+function renderCodeOptions(){const free=slots.filter(s=>!s.shop_id);$('shopCode').innerHTML=free.length?free.map(s=>'<option value="'+esc(s.slot_code)+'">'+esc(s.slot_code)+' · unused QR</option>').join(''):'<option value="">No unused QR slots — generate one above</option>';}
+function qrUrl(code,key){const u=new URL('customer.html',location.href);u.searchParams.set('code',code);u.searchParams.set('key',key);return u.href;}
+function slotFor(code){return slots.find(s=>s.slot_code===code);}
+function downloadSlot(code){const s=slotFor(code);if(!s)return;const box=document.createElement('div');new QRCode(box,{text:qrUrl(code,s.qr_secret),width:600,height:600});setTimeout(()=>{const canvas=box.querySelector('canvas'),img=box.querySelector('img'),url=canvas?canvas.toDataURL('image/png'):img?.src;if(!url){setMsg('QR image could not be generated.');return;}const a=document.createElement('a');a.href=url;a.download=code+'-Royal-Reward-QR.png';a.click();},250);}
+function printSlot(code){const s=slotFor(code);if(!s)return;const shop=shops.find(x=>x.shop_code===code);$('printName').textContent=shop?.name||'Royal Reward Card';$('printCode').textContent=code;$('printOffer').textContent=shop?(shop.reward_text||'Collect '+shop.reward_after+' stamps for reward'):'Scan to open your reward card';$('printAddress').textContent=shop?.address||'Shop QR activation pending';$('printQr').innerHTML='';new QRCode($('printQr'),{text:qrUrl(code,s.qr_secret),width:210,height:210});window.print();}
+async function extendShop(id){if(!confirm('Confirm ₹300 payment received? Extend this shop by 30 days?'))return;try{const {data,error}=await sb.rpc('admin_extend_shop_30d',{p_shop:id});if(error)throw error;setMsg('Plan extended until '+data+'.');await loadData();}catch(e){setMsg(e.message||'Could not extend plan.');}}
+async function toggleShop(id,active){if(!confirm((active?'Activate':'Suspend')+' this shop QR?'))return;try{const {error}=await sb.rpc('admin_set_shop_active',{p_shop:id,p_active:active});if(error)throw error;setMsg(active?'Shop activated.':'Shop suspended.');await loadData();}catch(e){setMsg(e.message||'Could not update shop status.');}}
+function editShop(id){const s=shops.find(x=>x.id===id);if(!s)return;$('editId').value=id;$('editName').value=s.name||'';$('editOwnerName').value=s.owner_name||'';$('editPhone').value=s.owner_phone||'';$('editAddress').value=s.address||'';fillCategories('editCategory','editSubcategory',s.category,s.sub_category);$('editRewardType').value=s.reward_type||'free_item';$('editRewardText').value=s.reward_text||'';$('editOfferDescription').value=s.offer_description||'';$('editRewardAfter').value=s.reward_after||5;$('editModal').classList.remove('hidden');}
+$('editCategory').onchange=()=>fillSubs('editCategory','editSubcategory');$('category').onchange=()=>fillSubs('category','subcategory');
+$('closeEdit').onclick=()=>$('editModal').classList.add('hidden');
+$('editForm').onsubmit=async e=>{e.preventDefault();$('saveEdit').disabled=true;try{const {error}=await sb.rpc('admin_update_shop_admin',{p_shop:$('editId').value,p_name:$('editName').value.trim(),p_owner_name:$('editOwnerName').value.trim(),p_owner_phone:$('editPhone').value.trim(),p_address:$('editAddress').value.trim(),p_category:$('editCategory').value,p_sub_category:$('editSubcategory').value,p_reward_type:$('editRewardType').value,p_reward_text:$('editRewardText').value.trim(),p_offer_description:$('editOfferDescription').value.trim(),p_reward_after:Number($('editRewardAfter').value)});if(error)throw error;$('editModal').classList.add('hidden');setMsg('Shop details updated.');await loadData();}catch(err){setMsg(err.message||'Could not update shop.');}finally{$('saveEdit').disabled=false;}};
+async function resetOwnerPin(id){const s=shops.find(x=>x.id===id);const pin=prompt('Enter a new 4-digit PIN for '+(s?.name||'this shop')+'.');if(pin===null)return;if(!/^[0-9]{4}$/.test(pin)){setMsg('PIN must contain exactly 4 digits.');return;}try{const {data,error}=await sb.rpc('admin_set_owner_pin',{p_shop:id,p_phone:s.owner_phone,p_pin:pin});if(error)throw error;setMsg('Owner PIN reset successfully.');}catch(e){setMsg(e.message||'PIN reset failed.');}}
+$('createForm').onsubmit=async e=>{e.preventDefault();$('createBtn').disabled=true;setMsg('');try{const {data,error}=await sb.rpc('admin_create_shop',{p_shop_code:$('shopCode').value,p_name:$('shopName').value.trim(),p_owner_name:$('ownerName').value.trim(),p_owner_phone:$('ownerPhone').value.trim(),p_owner_pin:$('ownerPin').value,p_address:$('address').value.trim(),p_category:$('category').value,p_sub_category:$('subcategory').value,p_reward_type:$('rewardType').value,p_reward_text:$('rewardText').value.trim(),p_offer_description:$('offerDescription').value.trim(),p_reward_after:Number($('rewardAfter').value)});if(error)throw error;$('createForm').reset();$('rewardAfter').value=5;setMsg('Shop created and QR slot activated. Plan is inactive until the first ₹300 payment is confirmed.');await loadData();}catch(err){setMsg(err.message||'Could not create shop.');}finally{$('createBtn').disabled=false;}};
+$('newSlot').onclick=async()=>{try{const {data,error}=await sb.rpc('admin_create_qr_slot');if(error)throw error;setMsg('Generated inactive QR '+data.slot_code+'.');await loadData();}catch(e){setMsg(e.message||'Could not generate QR.');}};
+$('search').oninput=renderShops;$('filter').onchange=renderShops;$('refresh').onclick=()=>loadData().catch(e=>setMsg(e.message));
+$('changePinBtn').onclick=()=>{const current=prompt('Current 6-digit Admin PIN');if(!current)return;const next=prompt('New 6-digit Admin PIN');if(!/^[0-9]{6}$/.test(next||'')){setMsg('New PIN must be exactly 6 digits.');return;}sb.rpc('admin_set_pin',{p_pin:next,p_current_pin:current}).then(({error})=>{if(error)throw error;localStorage.removeItem('rrc_admin_unlock_'+user.id);showGate('Admin PIN changed','Enter your new PIN to unlock.','verify');setMsg('Admin PIN updated.');}).catch(e=>setMsg(e.message||'Could not change PIN.'));};
+$('logout').onclick=async()=>{if(user)localStorage.removeItem('rrc_admin_unlock_'+user.id);await sb.auth.signOut();location.replace('login.html');};
+(async()=>{try{const params=new URLSearchParams(location.search);if(params.get('admin')!=='true'&&location.pathname.endsWith('/admin.html'))history.replaceState({},'',location.pathname+'?admin=true');await init();}catch(e){showGate('Admin panel error',e.message||'Could not initialize admin panel.',false);}})();
 </script></body></html>

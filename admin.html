@@ -63,7 +63,11 @@ async function saveBusinessType(btn){
 async function activate(btn){
  if(busy)return;const months=Number(btn.dataset.months);if(!confirm('Activate this shop for '+months+' month(s)?'))return;
  busy=true;btn.disabled=true;$('message').textContent='';
- try{const {data,error}=await sb.rpc('admin_activate',{p_shop:btn.dataset.shop,p_months:months});if(error)throw error;$('message').textContent='Subscription updated successfully.';await loadData();}
+ try{
+  const id=btn.dataset.shop,category=document.querySelector('select[data-category-for="'+id+'"]')?.value,sub=document.querySelector('select[data-subcategory-for="'+id+'"]')?.value;
+  if(!category||!sub)throw new Error('Choose a business category and sub-category before activating this shop.');
+  const {error:categoryError}=await sb.rpc('admin_update_shop_business_type',{p_shop:id,p_category:category,p_sub_category:sub});if(categoryError)throw categoryError;
+  const {data,error}=await sb.rpc('admin_activate',{p_shop:id,p_months:months});if(error)throw error;$('message').textContent='Business type saved and subscription activated successfully.';await loadData();}
  catch(e){$('message').textContent=e.message||'Could not update subscription.';btn.disabled=false;}
  finally{busy=false;}
 }

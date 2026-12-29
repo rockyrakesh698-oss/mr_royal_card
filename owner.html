@@ -79,7 +79,7 @@ async function changePin(e){
 async function enableOwnerPasskey(){
  const b=$('enablePasskey');b.disabled=true;$('passkeyMessage').textContent='';
  try{
-  if(!window.isSecureContext)throw new Error('Passkeys require HTTPS. Open the published GitHub Pages website.');
+  if(!window.isSecureContext)throw new Error('Passkeys require HTTPS. Open https://mrroyalcard.vercel.app.');
   if(!window.PublicKeyCredential||!navigator.credentials||typeof navigator.credentials.create!=='function')throw new Error('This browser does not support WebAuthn passkeys. Continue using Phone + PIN.');
   // Do not block registration based on the platform-availability hint.
   // Android browsers/password managers may support passkeys even when this hint is false.

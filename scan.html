@@ -1,55 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scan - MR Royal Card</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<style>
-  body{font-family:system-ui,sans-serif;background:#1a1033;color:#fff;text-align:center;padding:50px 20px}
-  .big{font-size:4rem}
-  #status{font-size:1.3rem;margin:16px 0}
-  .ok{color:#8affc1}.bad{color:#ff9aa2}
-  a{color:#ffd166}
-</style>
-</head>
-<body>
-<div class="big" id="icon">&#8987;</div>
-<div id="status">Checking your visit...</div>
-<a href="customer.html">See my card</a>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scan visit · Royal Reward Card</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#100b1d;color:#fff;font:16px system-ui;text-align:center}.panel{max-width:460px;width:100%;padding:30px;border:1px solid #403050;border-radius:22px;background:#1c142a}h1{color:#ffd166}#status{font-size:1.15rem;min-height:55px}a{color:#ffd166}.ok{color:#9fffc5}.bad{color:#ffaaaa}</style></head>
+<body><main class="panel"><h1>Royal Reward Card</h1><div style="font-size:48px" id="icon">⌛</div><p id="status">Verifying your visit…</p><p><a href="customer.html">View my reward card</a></p></main>
 <script>
-const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-const shopId = new URLSearchParams(location.search).get('shop');
-const show = (icon, text, cls) => {
-  document.getElementById('icon').innerHTML = icon;
-  const s = document.getElementById('status');
-  s.textContent = text; s.className = cls || '';
-};
-
-(async () => {
-  if (!shopId) return show('&#10060;', 'Invalid QR code', 'bad');
-
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) {
-    location.href = 'login.html?role=customer&next=' + encodeURIComponent(location.pathname + location.search);
-    return;
-  }
-
-  if (!navigator.geolocation) return show('&#10060;', 'Your phone does not support location', 'bad');
-
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const { data, error } = await sb.rpc('do_scan', {
-      p_shop: shopId,
-      p_lat: pos.coords.latitude,
-      p_lng: pos.coords.longitude
-    });
-    if (error) return show('&#10060;', error.message, 'bad');
-    if (data.ok) show(data.free ? '&#127881;' : '&#9989;', data.msg + ' (' + data.count + ' of 5)', 'ok');
-    else show('&#10060;', data.msg, 'bad');
-  }, () => show('&#128205;', 'Please allow location to scan', 'bad'),
-  { enableHighAccuracy: true, timeout: 15000 });
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),q=new URLSearchParams(location.search);
+const shop=q.get('shop'),secret=q.get('key'),$=id=>document.getElementById(id);
+function show(icon,message,cls=''){ $('icon').textContent=icon;$('status').textContent=message;$('status').className=cls; }
+(async()=>{
+ if(!shop||!secret){show('✕','This QR code is incomplete or invalid.','bad');return;}
+ const {data:{user}}=await sb.auth.getUser();
+ if(!user){const next='/scan.html?'+q.toString();location.replace('login.html?role=customer&next='+encodeURIComponent(next));return;}
+ if(!navigator.geolocation){show('✕','Location access is not supported on this device.','bad');return;}
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const {data,error}=await sb.rpc('do_scan',{p_shop:shop,p_secret:secret,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude});
+   if(error)throw error;
+   if(!data?.ok){show('✕',data?.msg||'Visit could not be verified.','bad');return;}
+   show(data.free?'🎉':'✓',data.free?(data.msg+' — reward unlocked!'):(data.msg+' · '+data.count+' of 5 visits'), 'ok');
+  }catch(err){show('✕',err.message||'Visit could not be recorded.','bad');}
+ },()=>show('📍','Please allow location access and try again.','bad'),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 })();
-</script>
-</body>
-</html>
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My rewards · Royal Reward Card</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;padding:22px;background:#100b1d;color:#fff;font:16px system-ui}.wrap{max-width:850px;margin:auto}h1{color:#ffd166}.muted{color:#bdb2ca}.card{background:#1d152a;border:1px solid #42304f;border-radius:18px;padding:20px;margin:14px 0}.track{display:flex;gap:7px;margin:14px 0}.dot{height:10px;flex:1;border-radius:8px;background:#493b57}.dot.on{background:#ffd166}a,button{color:#ffd166}button{background:#ffd166;color:#20142d;border:0;border-radius:10px;padding:11px 16px;font-weight:800}#msg{color:#ffb5b5}</style></head>
+<body><main class="wrap"><h1>My Reward Cards</h1><p class="muted" id="hello">Loading your cards…</p><button id="logout">Sign out</button><p id="msg"></p><section id="cards"></section><p><a href="index.html">Home</a></p></main>
+<script>
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
+(async()=>{
+ const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html?role=customer');return;}
+ $('hello').textContent='Signed in as '+user.email;
+ const [shopsRes,scansRes,rewardsRes]=await Promise.all([
+  sb.from('shops').select('id,name,category,reward_after,reward_text,expires_on').gte('expires_on',new Date().toISOString().slice(0,10)).order('name'),
+  sb.from('scans').select('shop_id,scanned_at').eq('customer_id',user.id).order('scanned_at',{ascending:false}),
+  sb.from('rewards').select('shop_id,claimed_at').eq('customer_id',user.id).order('claimed_at',{ascending:false})
+ ]);
+ if(shopsRes.error)throw shopsRes.error;if(scansRes.error)throw scansRes.error;if(rewardsRes.error)throw rewardsRes.error;
+ const shops=shopsRes.data||[],scans=scansRes.data||[],rewards=rewardsRes.data||[];
+ if(!shops.length){$('cards').innerHTML='<article class="card">No active shops are available yet. Ask your shop to share its Royal Reward QR.</article>';return;}
+ $('cards').innerHTML=shops.map(s=>{
+  const lastReward=rewards.find(r=>r.shop_id===s.id)?.claimed_at||'1970-01-01';
+  const count=scans.filter(x=>x.shop_id===s.id&&x.scanned_at>lastReward).length;
+  const n=Math.max(1,s.reward_after||5),progress=Math.min(count,n);
+  return '<article class="card"><h2>'+escapeHtml(s.name)+'</h2><p class="muted">'+escapeHtml(s.category||'Shop')+' · '+progress+' / '+n+' visits</p><div class="track">'+Array.from({length:n},(_,i)=>'<span class="dot '+(i<progress?'on':'')+'"></span>').join('')+'</div><p>'+(progress>=n?'5 visits complete — your next visit is free!':(rewards.some(r=>r.shop_id===s.id)?'Your last reward was redeemed. Start collecting again.':'Keep visiting to unlock your reward.'))+'</p><p class="muted">Last visit: '+(scans.find(x=>x.shop_id===s.id)?.scanned_at?new Date(scans.find(x=>x.shop_id===s.id).scanned_at).toLocaleString():'No visits yet')+'</p></article>';
+ }).join('');
+})().catch(e=>$('msg').textContent=e.message||'Could not load cards.');
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('index.html');};
+</script></body></html>

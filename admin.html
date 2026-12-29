@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · Royal Reward Card</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;padding:22px;background:#100b1d;color:#fff;font:16px system-ui}.wrap{max-width:1000px;margin:auto}h1{color:#ffd166}.card{background:#1d152a;border:1px solid #42304f;border-radius:18px;padding:18px;margin:14px 0}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}button{background:#ffd166;color:#20142d;border:0;border-radius:10px;padding:10px 14px;font-weight:800}a{color:#ffd166}#msg{color:#ffb5b5}.muted{color:#c1b7cc}</style></head>
+<body><main class="wrap"><h1>Administrator Console</h1><p id="who" class="muted">Checking access…</p><button id="logout">Sign out</button><p id="msg"></p><section id="content"></section><p><a href="index.html">Home</a></p></main>
+<script>
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html');return;}
+ $('who').textContent='Signed in: '+user.email;
+ const {data:admin,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ if(!admin){$('content').innerHTML='<section class="card"><h2>Administrator access not configured</h2><p>For the first administrator only, sign in with the intended admin account, then add that account to <code>public.admins</code> using the Supabase SQL Editor. Never allow public self-registration as admin.</p><p class="muted">After the one-time database setup, sign out and sign in again.</p></section>';return;}
+ const {data:shops,error:shopsError}=await sb.from('shops').select('id,name,owner_id,expires_on,category').order('created_at',{ascending:false});
+ if(shopsError)throw shopsError;
+ $('content').innerHTML='<h2>Shops ('+(shops?.length||0)+')</h2>'+(shops||[]).map(s=>'<article class="card"><div class="row"><div><h3>'+esc(s.name)+'</h3><p class="muted">'+esc(s.category||'Shop')+' · Expires '+esc(s.expires_on)+'</p></div><div><button data-id="'+s.id+'" data-months="1">Activate +1 month</button> <button data-id="'+s.id+'" data-months="3">+3 months</button></div></div></article>').join('');
+ document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {data,error}=await sb.rpc('admin_activate',{p_shop:b.dataset.id,p_months:Number(b.dataset.months)});if(error)throw error;$('msg').textContent='Updated expiry: '+data;await load();}catch(e){$('msg').textContent=e.message;b.disabled=false;}});
+}
+$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('index.html');};
+load().catch(e=>$('msg').textContent=e.message||'Could not load admin console.');
+</script></body></html>

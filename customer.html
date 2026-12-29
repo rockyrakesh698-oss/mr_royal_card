@@ -39,6 +39,7 @@ async function loadShop(){
  shop=data;
  $('shopPanel').innerHTML='<div class="eyebrow">WELCOME TO</div><h2 class="shopname">'+esc(shop.name)+'</h2><span class="category">'+esc(shop.category||'Business')+(shop.sub_category?' • '+esc(shop.sub_category):'')+'</span><p class="address">'+esc(shop.address||'')+'</p>';
  if(!shop.plan_active){showInactive();return;}
+ renderOffer();
  $('loginPanel').classList.remove('hidden');
  $('phone').value=localStorage.getItem(PHONE_KEY)||'';
  const {data:{user:currentUser}}=await sb.auth.getUser();user=currentUser;
@@ -153,6 +154,6 @@ async function attemptStamp(){
 }
 $('phoneForm').addEventListener('submit',e=>{e.preventDefault();linkPhone($('phone').value);});
 (async()=>{
- try{await loadShop();}catch(e){$('shopPanel').innerHTML='<div class="msg">'+esc(e.message||'Could not load shop.')+'</div>';}
+ try{await loadShop();setInterval(async()=>{try{const {data,error}=await sb.rpc('customer_shop_info',{p_shop:shopId});if(error||!data)return;shop=data;if(!shop.plan_active){showInactive();return;}renderOffer();if(user)await refreshCard();}catch(_){/* keep the last verified card visible during a temporary network issue */}},30000);}catch(e){$('shopPanel').innerHTML='<div class="msg">'+esc(e.message||'Could not load shop.')+'</div>';}
 })();
 </script></body></html>

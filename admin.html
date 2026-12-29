@@ -72,7 +72,7 @@ async function init(){
  const key='rrc_admin_unlock_'+user.id;
  const {data:serverUnlocked,error:unlockError}=await sb.rpc('admin_is_unlocked');
  if(unlockError)throw unlockError;
- if(st?.has_pin&&serverUnlocked===true){localStorage.setItem(key,String(Date.now()+8*60*60*1000));await openDashboard();return;}
+ if(serverUnlocked===true){localStorage.setItem(key,String(Date.now()+8*60*60*1000));await openDashboard();return;}
  localStorage.removeItem(key);
  showGate('Register or use your phone passkey','Tap “Register this phone screen lock” to add Android Pattern / Fingerprint. After registration, you can unlock without the 6-digit PIN.',false);$('pinForm').classList.add('hidden');$('registerAdminPasskey').classList.remove('hidden');
 }

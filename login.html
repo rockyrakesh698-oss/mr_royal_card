@@ -36,8 +36,7 @@ $('auth').onsubmit=async e=>{
    }else{$('msg').textContent='Check your email to confirm your account, then return here to sign in.';}
   }else{
    const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
-   const {error:profileError}=await sb.from('profiles').upsert({user_id:data.user.id},{onConflict:'user_id'});
-   if(profileError)throw profileError;
+   if(!data.session||!data.user)throw new Error('Login succeeded but no session was returned. Please try again.');
    await destination(data.user);
   }
  }catch(err){$('msg').textContent=err.message||'Something went wrong.';}

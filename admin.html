@@ -156,33 +156,24 @@ function renderShops(){
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>archiveShopById(b.dataset.delete));
 }
 async function setShopPlanAccess(id,active,trigger=null){
- const showAccessMessage=message=>{say('appMsg',message);const el=$('appMsg');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});};
- if(!id){showAccessMessage('Please choose a shop first.');return;}
- let shop=shops.find(x=>String(x.id)===String(id));
- if(!shop){
-  try{await loadShops();shop=shops.find(x=>String(x.id)===String(id));}
-  catch(e){showAccessMessage('Could not load shop details: '+(e.message||'Please refresh the dashboard.'));return;}
- }
- if(!shop){showAccessMessage('Selected shop was not found. Refresh the dashboard and select the shop again.');return;}
+ if(!id){alert('Please select a shop first.');return;}
+ const shop=shops.find(x=>String(x.id)===String(id));
+ if(!shop){alert('Selected shop not found. Please refresh the Admin page.');return;}
  const prompt=active?'Activate '+shop.name+'? This starts a fresh one-month plan from today.':'Deactivate '+shop.name+' now? QR/shop access stops immediately and the plan becomes Expired.';
- if(!confirm(prompt))return;
+ if(!window.confirm(prompt))return;
  const originalText=trigger?trigger.textContent:'';
  if(trigger){trigger.disabled=true;trigger.textContent=active?'Activating…':'Deactivating…';}
- showAccessMessage('Updating '+shop.name+' access…');
  try{
-  const {data:unlocked,error:unlockError}=await sb.rpc('admin_is_unlocked');
-  if(unlockError)throw unlockError;
-  if(unlocked!==true)throw Error('Admin session expired. Please log in again with your Admin PIN.');
   const {data,error}=await sb.rpc('admin_set_shop_active',{p_shop:id,p_active:active});
   if(error)throw error;
-  if(data!==true&&data!==active)throw Error('The server did not confirm the access change. Please refresh and try again.');
-  await Promise.all([loadShops(),loadSlots(),loadStats()]);
-  const updated=shops.find(x=>String(x.id)===String(id));
-  if(!updated||Boolean(updated.is_active)!==active)throw Error('The server response was received, but the refreshed shop status does not match. Please refresh the dashboard.');
-  showAccessMessage(active?'Success: '+shop.name+' is ACTIVE. QR access is enabled and the one-month plan starts today.':'Success: '+shop.name+' is DEACTIVATED. QR access is stopped and the plan is marked expired.');
+  if(data!==active)throw Error('Server did not confirm the change. Returned: '+JSON.stringify(data));
+  try{await loadShops();await loadSlots();await loadStats();}
+  catch(refreshError){console.error('Dashboard refresh after access update:',refreshError);}
+  const message=active?shop.name+' is ACTIVE. QR access enabled. One-month plan started.':shop.name+' is DEACTIVATED. QR access stopped and plan expired.';
+  alert(message);
  }catch(e){
-  const detail=[e.message,e.details,e.hint,e.code].filter(Boolean).join(' · ');
-  showAccessMessage('Access update failed: '+(detail||'Unknown error. Please refresh and log in again.'));
+  console.error('Shop access update failed:',e);
+  alert('ACCESS UPDATE FAILED\n'+[e.message,e.details,e.hint,e.code].filter(Boolean).join('\n'));
  }finally{
   if(trigger){trigger.disabled=false;trigger.textContent=originalText;}
  }

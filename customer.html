@@ -44,7 +44,9 @@ async function loadShop(){
  if(!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
  shop=data;shopId=data.id||null;
  if(!shop.id){$('shopPanel').innerHTML='<div class="eyebrow">ROYAL REWARD CARD</div><h2 class="shopname">'+esc(qrCode||'Pre-made QR')+'</h2>';showInactive();return;}
- $('shopPanel').innerHTML='<div class="eyebrow">WELCOME TO</div><h2 class="shopname">'+esc(shop.name)+'</h2><span class="category">'+esc(shop.category||'Business')+(shop.sub_category?' • '+esc(shop.sub_category):'')+'</span><p class="address">'+esc(shop.address||'')+'</p>';
+ const mapQuery=encodeURIComponent([shop.name,shop.address].filter(Boolean).join(', '));
+ const visitButton=shop.address?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+mapQuery+'" target="_blank" rel="noopener">📍 Visit Shop — Get Directions</a>':'';
+ $('shopPanel').innerHTML='<div class="eyebrow">WELCOME TO</div><h2 class="shopname">'+esc(shop.name)+'</h2><span class="category">'+esc(shop.category||'Business')+(shop.sub_category?' • '+esc(shop.sub_category):'')+'</span><p class="address">'+esc(shop.address||'')+'</p>'+visitButton;
  if(!shop.plan_active){showInactive();return;}
  renderOffer();
  $('loginPanel').classList.remove('hidden');

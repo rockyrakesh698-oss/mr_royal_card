@@ -12,7 +12,7 @@
 <section class="stats" aria-label="Business overview">
 <div class="stat"><small>Total shops</small><strong id="totalShops">—</strong></div><div class="stat"><small>Active shops</small><strong id="activeShops">—</strong></div><div class="stat"><small>Expired shops</small><strong id="expiredShops">—</strong></div><div class="stat"><small>Unique customers</small><strong id="customers">—</strong></div><div class="stat"><small>Visits today</small><strong id="todayVisits">—</strong></div>
 </section>
-<div class="section-head"><h2>Shop management</h2><div class="tools"><input id="search" type="search" placeholder="Search shop or category…" aria-label="Search shops"></div></div>
+<div class="section-head"><h2>Shop management</h2><div class="tools"><input id="search" type="search" placeholder="Search shop or category…" aria-label="Search shops"><select id="categoryFilter" aria-label="Filter by business category"><option value="">All business categories</option><option>Food & Dining</option><option>Drinks & Cafes</option><option>Grocery & Daily Needs</option><option>Beauty & Wellness</option><option>Retail & Other Services</option></select></div></div>
 <section id="shops" class="shop-grid"><div class="notice">Loading shop data…</div></section>
 <div class="section-head"><h2>Recent customer activity</h2><span class="muted">Latest recorded visits</span></div>
 <section class="panel table-wrap"><table><thead><tr><th>Customer</th><th>Shop</th><th>Visit time</th><th>Visits at shop</th></tr></thead><tbody id="activity"><tr><td colspan="4" class="empty">Loading activity…</td></tr></tbody></table></section>
@@ -22,6 +22,10 @@
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
 let allShops=[],allScans=[],allProfiles=[],busy=false;
+const BUSINESS_CATEGORIES={"Food & Dining":["Hotel","Restaurant","Family Dining","Fast Food / Quick Bite","Biryani Point","Cloud Kitchen","Tiffin Center","Bakery","Sweets & Snacks Shop","Meat / Seafood Shop","Pickle / Homemade Food Store"],"Drinks & Cafes":["Tea Point","Coffee Shop / Cafe","Juice Center","Milkshake / Lassi Point","Ice Cream Parlour"],"Grocery & Daily Needs":["Kirana Store","Super Market","Provision Store","Organic / Dry Fruits Store","Dairy / Milk Parlour","Fruits & Vegetables Shop"],"Beauty & Wellness":["Saloon (Men's)","Beauty Parlour (Women's)","Unisex Salon & Spa","Nail / Makeup Studio","Gym & Fitness Center"],"Retail & Other Services":["Medical / Pharmacy","Mobile & Accessories Shop","Clothing / Boutique","Footwear Store","Car / Bike Wash & Detailing","Pet Shop / Grooming","Opticals","Laundry / Dry Cleaning","Stationery & Gift Shop","Custom / Other"]};
+const categoryOptions=(selected='')=>'<option value="">Choose category</option>'+Object.keys(BUSINESS_CATEGORIES).map(c=>'<option value="'+esc(c)+'" '+(c===selected?'selected':'')+'>'+esc(c)+'</option>').join('');
+const subCategoryOptions=(category,selected='')=>'<option value="">Choose sub-category</option>'+(BUSINESS_CATEGORIES[category]||[]).map(s=>'<option value="'+esc(s)+'" '+(s===selected?'selected':'')+'>'+esc(s)+'</option>').join('');
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayIndia=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dateText=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
@@ -32,13 +36,15 @@ function stats(){
  $('todayVisits').textContent=allScans.filter(x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.scanned_at))===today).length;
 }
 function renderShops(){
- const q=$('search').value.trim().toLowerCase(),list=allShops.filter(s=>(s.name+' '+(s.category||'')).toLowerCase().includes(q));
+ const q=$('search').value.trim().toLowerCase(),filter=$('categoryFilter').value,list=allShops.filter(s=>(s.name+' '+(s.category||'')+' '+(s.sub_category||'')).toLowerCase().includes(q)&&(!filter||s.category===filter));
  if(!list.length){$('shops').innerHTML='<div class="notice">No matching shops found.</div>';return;}
  $('shops').innerHTML=list.map(s=>{
   const isActive=s.expires_on&&s.expires_on>=todayIndia(),visits=allScans.filter(x=>x.shop_id===s.id),unique=new Set(visits.map(x=>x.customer_id)).size,repeats=Math.max(0,visits.length-unique);
   return '<article class="shop"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3>'+esc(s.name)+'</h3><div class="shop-meta">'+esc(s.category||'Shop')+' · Owner ID '+esc((s.owner_id||'').slice(0,8))+'…</div></div><span class="pill '+(isActive?'good':'bad')+'">'+(isActive?'Active':'Expired / inactive')+'</span></div><div class="pills"><span class="pill">Expires: '+esc(s.expires_on||'Not set')+'</span><span class="pill">Reward after '+esc(s.reward_after||5)+' visits</span></div><div class="metrics"><span><b>'+unique+'</b> customers</span><span><b>'+visits.length+'</b> visits</span><span><b>'+repeats+'</b> repeat visits</span></div><div class="actions"><button data-shop="'+s.id+'" data-months="1">+1 month</button><button data-shop="'+s.id+'" data-months="3">+3 months</button><button data-shop="'+s.id+'" data-months="12">+12 months</button></div></article>';
  }).join('');
  document.querySelectorAll('button[data-shop]').forEach(b=>b.onclick=()=>activate(b));
+ document.querySelectorAll('select[data-category-for]').forEach(sel=>sel.onchange=()=>{const id=sel.dataset.categoryFor,sub=document.querySelector('select[data-subcategory-for="'+id+'"]');sub.innerHTML=subCategoryOptions(sel.value);});
+ document.querySelectorAll('button[data-save-category]').forEach(b=>b.onclick=()=>saveBusinessType(b));
 }
 function renderActivity(){
  const recent=[...allScans].sort((a,b)=>new Date(b.scanned_at)-new Date(a.scanned_at)).slice(0,30);
@@ -47,6 +53,12 @@ function renderActivity(){
  const shopNames=Object.fromEntries(allShops.map(s=>[s.id,s.name]));
  const perShopCustomer={};for(const x of allScans){const k=x.shop_id+':'+x.customer_id;perShopCustomer[k]=(perShopCustomer[k]||0)+1;}
  $('activity').innerHTML=recent.map(x=>'<tr><td>'+esc(names[x.customer_id]||('Customer '+x.customer_id.slice(0,8)))+'</td><td>'+esc(shopNames[x.shop_id]||'Shop')+'</td><td>'+esc(dateText(x.scanned_at))+'</td><td>'+perShopCustomer[x.shop_id+':'+x.customer_id]+'</td></tr>').join('');
+}
+async function saveBusinessType(btn){
+ const id=btn.dataset.saveCategory,category=document.querySelector('select[data-category-for="'+id+'"]').value,sub=document.querySelector('select[data-subcategory-for="'+id+'"]').value;
+ if(!category||!sub){$('message').textContent='Choose both a business category and sub-category.';return;}
+ btn.disabled=true;try{const {error}=await sb.rpc('admin_update_shop_business_type',{p_shop:id,p_category:category,p_sub_category:sub});if(error)throw error;$('message').textContent='Business category updated.';await loadData();}
+ catch(e){$('message').textContent=e.message||'Could not save business type.';btn.disabled=false;}
 }
 async function activate(btn){
  if(busy)return;const months=Number(btn.dataset.months);if(!confirm('Activate this shop for '+months+' month(s)?'))return;
@@ -63,7 +75,7 @@ async function loadData(){
  if(adminError)throw adminError;if(!admin){$('identity').textContent='Access denied';$('shops').innerHTML='<div class="notice">This account is not an administrator. Sign in with the approved admin account.</div>';return;}
  $('identity').textContent='Signed in: '+(user.email||'Admin account');
  const [shopRes,scanRes,profileRes]=await Promise.all([
-  sb.from('shops').select('id,name,owner_id,expires_on,category,reward_after,created_at').order('created_at',{ascending:false}),
+  sb.from('shops').select('id,name,owner_id,expires_on,category,sub_category,reward_after,created_at').order('created_at',{ascending:false}),
   sb.from('scans').select('shop_id,customer_id,scanned_at').order('scanned_at',{ascending:false}).limit(5000),
   sb.from('profiles').select('user_id,full_name')
  ]);
@@ -71,7 +83,7 @@ async function loadData(){
  allShops=shopRes.data||[];allScans=scanRes.data||[];allProfiles=profileRes.error?[]:(profileRes.data||[]);
  stats();renderShops();renderActivity();
 }
-$('search').addEventListener('input',renderShops);
+$('search').addEventListener('input',renderShops);$('categoryFilter').addEventListener('change',renderShops);
 $('refresh').onclick=()=>loadData().catch(e=>$('message').textContent=e.message||'Dashboard refresh failed.');
 $('logout').onclick=async()=>{await sb.auth.signOut();location.replace('login.html');};
 loadData().catch(e=>{$('message').textContent=e.message||'Could not load admin dashboard.';$('shops').innerHTML='<div class="notice">Dashboard data could not be loaded. Check your admin access and database policies, then refresh.</div>';});

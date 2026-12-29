@@ -137,9 +137,10 @@ async function attemptStamp(){
    const {data,error}=await sb.rpc('do_scan',{p_shop:shopId,p_secret:qrSecret,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude});
    if(error)throw error;
    if(!data?.ok){
+    await refreshCard();
     if(data?.next_available_at){cooldownUntil=data.next_available_at;renderCooldown();}
-    else{$('statusPanel').innerHTML='<div class="cooldown">'+esc(data?.msg||'Visit could not be verified.')+'</div>';}
-    await refreshCard();return;
+    else{$('statusPanel').classList.remove('hidden');$('statusPanel').innerHTML='<div class="cooldown">'+esc(data?.msg||'Visit could not be verified.')+'</div>';}
+    return;
    }
    await refreshCard();
    if(data.free||card.count>=card.required){renderCard();}

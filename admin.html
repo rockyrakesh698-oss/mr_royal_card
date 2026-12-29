@@ -8,7 +8,7 @@
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="mark">R</div><div><div class="eyebrow">ROYAL REWARD CARD</div><h1>Super Admin Panel</h1><div id="identity" class="muted">Checking admin access…</div></div></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button class="danger" id="logout">Logout</button></div></header>
 <div id="message" class="msg" role="status"></div>
-<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><p class="muted">Extra Pattern / Fingerprint / Admin PIN lock removed. Sign in with your approved Google Admin account to open the dashboard.</p><a href="login.html?next=%2Fadmin.html%3Fadmin%3Dtrue" id="signinLink" class="hidden">Sign in with approved Admin account</a><p style="margin:14px 0 0"><a href="admin-phone-login.html" style="color:var(--gold2)">Alternative: mobile + PIN login</a></p></section>
+<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><p class="muted" id="gateHelp">Use your registered phone screen lock / passkey.</p><button id="passkeyAction" type="button">Unlock with phone screen lock</button><p id="passkeyStatus" class="msg" role="status"></p><p style="margin:14px 0 0"><a href="admin-phone-login.html" id="setupLink" style="color:var(--gold2)">First-time setup · mobile + 6-digit PIN</a></p></section>
 <div id="dashboard" class="hidden">
 <section class="stats">
 <div class="stat"><small>Total shops</small><strong id="total">0</strong></div>
@@ -61,17 +61,32 @@ const setMsg=t=>$('message').textContent=t||'';
 function fillCategories(catId,subId,cat='',sub=''){ $(catId).innerHTML=Object.keys(CATS).map(x=>'<option value="'+esc(x)+'" '+(x===cat?'selected':'')+'>'+esc(x)+'</option>').join('');fillSubs(catId,subId,sub);if(catId==='category')$('subCategoryFilters').innerHTML=Object.values(CATS).flat().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');}
 function fillSubs(catId,subId,selected=''){const cat=$(catId).value;$(subId).innerHTML=(CATS[cat]||[]).map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(x)+'</option>').join('');}
 function status(s){if(!s.is_active||!s.expires_on||s.expires_on<today())return ['Expired / Suspended','bad'];const days=Math.ceil((new Date(s.expires_on+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);if(days<=7)return ['Expiring Soon','warn'];return ['Active','good'];}
-function showGate(title,info,mode){$('gate').classList.remove('hidden');$('dashboard').classList.add('hidden');$('gateTitle').textContent=title;$('gateInfo').textContent=info;$('signinLink').classList.remove('hidden');$('signinLink').textContent=user?'Sign out & switch Google account':'Sign in with approved Admin account';$('signinLink').href='login.html?next=%2Fadmin.html%3Fadmin%3Dtrue';}
+function showGate(title,info){$('gate').classList.remove('hidden');$('dashboard').classList.add('hidden');$('gateTitle').textContent=title;$('gateInfo').textContent=info;}
 async function init(){
  const {data:{user:u}}=await sb.auth.getUser();user=u;
- if(!user){$('identity').textContent='Not signed in';showGate('Admin sign-in required','Sign in with the approved Google Admin account to continue.',false);return;}
+ if(!user){
+  $('identity').textContent='Passkey login';
+  showGate('Super Admin unlock','Use the passkey registered on this phone. For first-time setup only, sign in once with your mobile number and existing 6-digit PIN.');
+  $('passkeyAction').textContent='Unlock with phone screen lock';
+  $('passkeyAction').onclick=async()=>{const b=$('passkeyAction');b.disabled=true;$('passkeyStatus').textContent='Waiting for phone screen-lock verification…';try{const {error}=await sb.auth.signInWithPasskey();if(error)throw error;location.replace('admin.html?admin=true');}catch(e){$('passkeyStatus').textContent=e.message||'Passkey login failed.';}finally{b.disabled=false;}};
+  return;
+ }
  const {data:member,error}=await sb.from('admins').select('user_id,admin_phone').eq('user_id',user.id).maybeSingle();
  if(error)throw error;
- if(!member){$('identity').textContent='Access denied';showGate('Access denied','This Google account is not listed as an approved administrator.',false);return;}
- $('identity').textContent='Approved admin · '+(user.email||user.id.slice(0,8));
+ if(!member){$('identity').textContent='Access denied';showGate('Access denied','This account is not an approved administrator.');return;}
+ const {data:passkeys,error:passkeyError}=await sb.auth.passkey.list();
+ if(passkeyError)throw passkeyError;
+ if(!passkeys?.length){
+  $('identity').textContent='First-time trusted-phone setup';
+  showGate('Register this phone','Your one-time mobile + PIN login is active. Register this phone screen lock now; after registration, future Admin logins use the passkey.');
+  $('passkeyAction').textContent='Register this phone screen lock';
+  $('passkeyAction').onclick=async()=>{const b=$('passkeyAction');b.disabled=true;$('passkeyStatus').textContent='Follow the Android screen-lock prompt…';try{const {error}=await sb.auth.registerPasskey();if(error)throw error;$('passkeyStatus').textContent='Phone passkey registered. Signing out so the next login uses only the passkey…';await sb.auth.signOut();setTimeout(()=>location.replace('admin.html?admin=true'),900);}catch(e){$('passkeyStatus').textContent=e.message||'Could not register passkey.';}finally{b.disabled=false;}};
+  return;
+ }
+ $('identity').textContent='Passkey-authenticated Super Admin';
  const {data:unlocked,error:unlockError}=await sb.rpc('admin_passkey_unlock');
  if(unlockError)throw unlockError;
- if(!unlocked?.ok)throw new Error('Could not authorize this admin session.');
+ if(!unlocked?.ok)throw new Error('Could not authorize this passkey session.');
  await openDashboard();
 }
 $('phoneBindForm').onsubmit=async e=>{e.preventDefault();const phone=$('adminPhone').value.trim();if(!/^[0-9]{10}$/.test(phone)){setMsg('Enter a valid 10-digit mobile number.');return;}if(!confirm('Enable Super Admin login for '+phone+' using your existing 6-digit Admin PIN?'))return;$('bindPhoneBtn').disabled=true;try{const {data,error}=await sb.rpc('admin_bind_phone_login',{p_phone:phone});if(error)throw error;adminPhone=phone;$('phoneBindStatus').textContent='Enabled · •••• '+phone.slice(-4);setMsg('Phone + PIN login enabled. Test it in a private/incognito tab before removing the old sign-in.');}catch(err){setMsg(err.message||'Could not enable phone login.');}finally{$('bindPhoneBtn').disabled=false;}};

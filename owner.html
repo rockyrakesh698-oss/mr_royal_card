@@ -81,10 +81,8 @@ async function enableOwnerPasskey(){
  try{
   if(!window.isSecureContext)throw new Error('Passkeys require HTTPS. Open the published GitHub Pages website.');
   if(!window.PublicKeyCredential||!navigator.credentials||typeof navigator.credentials.create!=='function')throw new Error('This browser does not support WebAuthn passkeys. Continue using Phone + PIN.');
-  if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){
-   const available=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-   if(!available)throw new Error('This device has no available fingerprint, face unlock, or screen-lock authenticator. Continue using Phone + PIN.');
-  }
+  // Do not block registration based on the platform-availability hint.
+  // Android browsers/password managers may support passkeys even when this hint is false.
   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
   if(sessionError)throw sessionError;
   if(!sessionData?.session)throw new Error('Your secure setup session expired. Log in again with Phone + PIN, then enable the passkey.');

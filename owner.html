@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100b1d"><title>Shop Owner · Royal Reward Card</title>
+<meta name="description" content="Royal Reward Card — premium digital loyalty cards, verified visits and customer rewards for local shops.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="config.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#100b1d;--panel:#1d152a;--line:#40304f;--gold:#ffd166;--muted:#c5b9d0;--green:#8ee0b0;--red:#ff9ba6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b1839 0,var(--bg) 60%);color:#fff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1100px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#fff0b4,#c78b22);color:#21162a;font-weight:1000;font-size:25px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:900}.top h1{margin:0;font-size:22px}.muted{color:var(--muted)}button,input{font:inherit}button{border:0;border-radius:11px;padding:12px 15px;background:var(--gold);color:#21162a;font-weight:850;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:#32243f;color:white;border:1px solid var(--line)}.danger{background:#4b202b;color:#ffdce0}.tools{display:flex;gap:8px;flex-wrap:wrap}.card,.panel,.stat{background:linear-gradient(145deg,#251b34,#191221);border:1px solid var(--line);border-radius:18px;padding:17px}.shophead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}.shophead h2{margin:0;color:var(--gold);font-size:23px}.pill{display:inline-flex;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;background:#382b43}.good{background:#173b2a;color:var(--green)}.bad{background:#49222b;color:#ffb7c0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.stat small{color:var(--muted);display:block}.stat strong{font-size:32px;color:var(--gold);display:block;margin-top:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}.panel h3{color:var(--gold);margin:0 0 12px;font-size:18px}.field{margin:8px 0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;padding:12px;border:1px solid #554465;background:#100b1d;color:#fff;border-radius:10px;margin-top:5px}.formrow{display:flex;gap:8px}.formrow input{flex:1;min-width:0}.statusline{padding:12px;border-radius:12px;background:#171020;border:1px dashed #655173;margin-top:12px}.stampbar{display:flex;gap:7px;margin:12px 0}.stamp{width:35px;height:35px;border:1px solid #856a39;border-radius:50%;display:grid;place-items:center;color:#e5bf68;font-weight:900}.stamp.filled{background:linear-gradient(145deg,#ffe7a1,#b77b19);color:#1b1322}.result{margin-top:12px;padding:14px;background:#171020;border:1px solid var(--line);border-radius:12px}.error{color:#ffadb5;min-height:22px}.hint{font-size:12px;color:var(--muted)}.qr{display:inline-block;background:white;padding:12px;border-radius:12px;margin:10px 0}.sticker{display:none}a{color:var(--gold)}footer{padding:25px 0;color:var(--muted);font-size:12px}
 @media(max-width:680px){.wrap{padding:14px}.grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:27px}.top h1{font-size:19px}}@media(max-width:390px){.stats{grid-template-columns:1fr}.formrow{flex-direction:column}}
 @media print{body{background:white;color:#111}.wrap>*:not(.sticker){display:none!important}.sticker{display:block!important;width:90mm;min-height:125mm;margin:0 auto;padding:9mm;text-align:center;border:3px solid #c99a37;border-radius:8mm;color:#16121b;background:#fff;font-family:Arial,sans-serif}.sticker h1{font-size:22px;margin:5mm 0 1mm}.sticker .gold{color:#9a6a12;font-weight:bold;letter-spacing:2px}.sticker #printqr{display:inline-block;padding:4mm;background:white;margin:5mm}.sticker p{margin:2mm;font-size:12px}.sticker .reward{font-size:17px;font-weight:900;margin-top:4mm}.sticker .foot{font-size:10px;color:#555;margin-top:5mm}}
+/* Royal premium refinement */
+html{scroll-behavior:smooth}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px) scale(.985)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ffe6a0;outline-offset:3px}input,select,textarea{color-scheme:dark}::selection{background:#f4c866;color:#1b1110}[role=status],[role=alert]{overflow-wrap:anywhere}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">R</div><div><div class="eyebrow">ROYAL REWARD CARD</div><h1>Shop Owner Dashboard</h1><div id="who" class="muted">Secure owner access</div></div></div><div class="tools"><button class="secondary" id="refresh">Refresh</button><button class="secondary" id="signout">Sign out</button></div></header>
 <div id="message" class="error" role="status"></div><div id="app"><div class="card">Loading secure dashboard…</div></div>
@@ -13,6 +16,7 @@
 <footer>Secure shop owner access · ₹300 per month · <a href="index.html">Home</a></footer></main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{experimental:{passkey:true}}}),$=id=>document.getElementById(id);
+let soundboxChannel=null,soundboxEnabled=false,soundboxLanguage='en-IN';
 const SESSION_KEY='rrc_owner_session',SHOP_KEY='rrc_owner_shop_id',LOGIN_KEY='rrc_owner_logged_in',UNLOCK_KEY='rrc_owner_unlock_granted',PASSKEY_HINT_KEY='rrc_owner_passkey_enabled';
 let sessionToken=localStorage.getItem(SESSION_KEY)||'',shop=null,qrUrl='',stampCustomer=null,stats={};
 const BUSINESS_CATEGORIES={"Food & Dining":["Hotel","Restaurant","Family Dining","Fast Food / Quick Bite","Biryani Point","Cloud Kitchen","Tiffin Center","Bakery","Sweets & Snacks Shop","Meat / Seafood Shop","Pickle / Homemade Food Store"],"Drinks & Cafes":["Tea Point","Coffee Shop / Cafe","Juice Center","Milkshake / Lassi Point","Ice Cream Parlour"],"Grocery & Daily Needs":["Kirana Store","Super Market","Provision Store","Organic / Dry Fruits Store","Dairy / Milk Parlour","Fruits & Vegetables Shop"],"Beauty & Wellness":["Saloon (Men's)","Beauty Parlour (Women's)","Unisex Salon & Spa","Nail / Makeup Studio","Gym & Fitness Center"],"Retail & Other Services":["Medical / Pharmacy","Mobile & Accessories Shop","Clothing / Boutique","Footwear Store","Car / Bike Wash & Detailing","Pet Shop / Grooming","Opticals","Laundry / Dry Cleaning","Stationery & Gift Shop","Custom / Other"]};
@@ -35,6 +39,8 @@ async function init(){
  if(qr){const u=new URL('customer.html',location.href);u.searchParams.set('shop',qr.shop_id);u.searchParams.set('key',qr.qr_secret);qrUrl=u.href;}
  $('who').textContent='Signed in with mobile PIN · '+(shop.owner_phone||'');
  await renderDashboard();
+ mountSoundbox();
+ startSoundbox();
 }
 async function renderDashboard(){
  const active=!!shop.expires_on&&shop.expires_on>=today()&&shop.is_active!==false;
@@ -43,6 +49,29 @@ async function renderDashboard(){
  $('lookup').onsubmit=lookupCustomer;$('editdetails').onclick=editDetails;$('print').onclick=printSticker;$('pinForm').onsubmit=changePin;$('enablePasskey').onclick=enableOwnerPasskey;$('offerForm').onsubmit=saveOffer;$('offerType').value=shop.reward_type||'free_item';
  $('passkeyMessage').textContent=localStorage.getItem(PASSKEY_HINT_KEY)==='1'?'A passkey has been enabled before. You can also add another device passkey.':'No passkey is registered on this browser yet.';
 }
+
+function mountSoundbox(){
+ if($('soundboxPanel'))return;
+ const panel=document.createElement('section');panel.id='soundboxPanel';panel.className='panel';panel.style.marginTop='14px';
+ panel.innerHTML='<h3>Live Soundbox Alerts</h3><p class="hint">Voice announcement when a customer visit is verified. Enable sound after opening this page and keep it open at the counter.</p><div class="formrow"><select id="soundboxLanguage" aria-label="Soundbox language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="kn-IN">ಕನ್ನಡ</option></select><button id="soundboxToggle" type="button">Enable Soundbox</button></div><p id="soundboxStatus" class="hint" role="status">Connecting to live scan alerts…</p>';
+ $('app').appendChild(panel);$('soundboxLanguage').value=soundboxLanguage;
+ $('soundboxLanguage').onchange=e=>soundboxLanguage=e.target.value;
+ $('soundboxToggle').onclick=()=>{soundboxEnabled=!soundboxEnabled;$('soundboxToggle').textContent=soundboxEnabled?'Mute Soundbox':'Enable Soundbox';$('soundboxStatus').textContent=soundboxEnabled?'Soundbox enabled on this device.':'Soundbox muted.';if(soundboxEnabled)announceScan('Soundbox is ready');};
+}
+function announceScan(message){
+ if(!soundboxEnabled)return;
+ try{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang=soundboxLanguage;u.rate=1;speechSynthesis.speak(u);}if(window.AudioContext||window.webkitAudioContext){const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=880;gain.gain.value=.08;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.16);osc.onended=()=>ctx.close();}}catch(_){}
+}
+function startSoundbox(){
+ if(soundboxChannel){sb.removeChannel(soundboxChannel);soundboxChannel=null;}if(!shop?.id)return;
+ soundboxChannel=sb.channel('rrc-owner-scans-'+shop.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'scans',filter:'shop_id=eq.'+shop.id},payload=>{
+  const row=payload.new||{},when=row.scanned_at?new Date(row.scanned_at).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'';
+  const words={'te-IN':'కొత్త కస్టమర్ విజిట్ నమోదు అయింది','hi-IN':'नया ग्राहक विज़िट दर्ज हुआ','kn-IN':'ಹೊಸ ಗ್ರಾಹಕರ ಭೇಟಿ ದಾಖಲಾಗಿದೆ','en-IN':'New customer visit verified'};
+  announceScan(words[soundboxLanguage]||words['en-IN']);if($('soundboxStatus'))$('soundboxStatus').textContent='Live scan received'+(when?' · '+when:'')+'.';
+  init().catch(()=>{});
+ }).subscribe(status=>{if($('soundboxStatus'))$('soundboxStatus').textContent=status==='SUBSCRIBED'?'Live scan connection active.':'Live connection: '+status+'.';});
+}
+
 async function lookupCustomer(e){
  e.preventDefault();const phone=$('customerphone').value.trim(),box=$('customerresult');box.innerHTML='Searching…';
  try{const {data,error}=await sb.rpc('owner_pin_customer_lookup',{p_session:sessionToken,p_phone:phone});if(error)throw error;

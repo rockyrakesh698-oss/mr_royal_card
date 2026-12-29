@@ -23,10 +23,8 @@ async function checkPasskeySupport(){
   return;
  }
  try{
-  if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){
-   const available=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-   if(!available){$('passkeyButton').disabled=true;$('deviceNote').textContent='Fingerprint / Screen Lock is not available on this device or browser. Use Phone + PIN.';return;}
-  }
+  // Keep passkey unlock available; the platform availability hint can be false
+  // on Android even when Google Password Manager can provide a passkey.
   $('passkeyButton').disabled=false;$('deviceNote').textContent='Use the fingerprint, face unlock, or your phone screen-lock PIN.';
  }catch(_){$('passkeyButton').disabled=false;$('deviceNote').textContent='Passkey availability could not be checked. You can still try quick unlock.';}
 }

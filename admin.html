@@ -225,10 +225,14 @@ function renderQrs(){
    (shop?'<button class="btn dark small" data-unassign="'+i+'">Remove QR Assignment</button>':'<button class="btn danger small" data-deleteqr="'+i+'">Delete Blank QR</button>')+'</div>'+
    '<div class="field" style="text-align:left"><label>Assign QR to shop</label><select id="assign'+i+'"><option value="">Choose shop…</option>'+shops.filter(x=>!x.archived_at).map(x=>'<option value="'+x.id+'" '+(x.id===s.shop_id?'selected':'')+'>'+esc(x.name)+' · '+esc(x.shop_code||x.id)+' · Access: '+(x.is_active?'Active':'Deactivated')+' · Plan: '+((x.expires_on&&x.expires_on>=today())?'Active':'Expired')+'</option>').join('')+'</select></div>'+
    '<button class="btn red small" data-assign="'+i+'">Save QR Assignment</button>'+
-   (shop?'<div class="actions"><button class="btn green small" data-qr-start="'+shop.id+'">Activate QR / Start Plan</button><button class="btn danger small" data-qr-expire="'+shop.id+'">Deactivate QR / Expire Plan</button><button class="btn dark small" data-qr-edit="'+shop.id+'">Edit Shop / Plan</button></div>':'')+'</article>';
+   '<div class="actions" style="justify-content:center"><button class="btn dark small" data-choice-edit="'+i+'">Edit Selected Shop</button><button class="btn green small" data-choice-start="'+i+'">QR Active</button><button class="btn danger small" data-choice-expire="'+i+'">QR Deactivated</button></div>'+
+   (shop?'<div class="meta">Current assigned shop controls:</div><div class="actions"><button class="btn green small" data-qr-start="'+shop.id+'">Activate QR / Start Plan</button><button class="btn danger small" data-qr-expire="'+shop.id+'">Deactivate QR / Expire Plan</button><button class="btn dark small" data-qr-edit="'+shop.id+'">Edit Shop / Plan</button></div>':'')+'</article>';
  }).join(''):'<div class="empty">No QR slots. Tap Generate Blank QR.</div>';
  slots.forEach((s,i)=>qr($('slotQr'+i),slotUrl(s)));
  document.querySelectorAll('[data-assign]').forEach(b=>b.onclick=()=>assignQr(Number(b.dataset.assign)));
+ document.querySelectorAll('[data-choice-edit]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceEdit).value;if(!id){say('appMsg','Choose a shop first, then tap Edit Selected Shop.');return;}editShop(id);});
+ document.querySelectorAll('[data-choice-start]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceStart).value;if(!id){say('appMsg','Choose a shop first, then tap QR Active.');return;}setShopPlanAccess(id,true);});
+ document.querySelectorAll('[data-choice-expire]').forEach(b=>b.onclick=()=>{const id=$('assign'+b.dataset.choiceExpire).value;if(!id){say('appMsg','Choose a shop first, then tap QR Deactivated.');return;}setShopPlanAccess(id,false);});
  document.querySelectorAll('[data-unassign]').forEach(b=>b.onclick=()=>unassignQr(Number(b.dataset.unassign)));
  document.querySelectorAll('[data-deleteqr]').forEach(b=>b.onclick=()=>deleteQr(Number(b.dataset.deleteqr)));
  document.querySelectorAll('[data-qr-start]').forEach(b=>b.onclick=()=>setShopPlanAccess(b.dataset.qrStart,true));

@@ -60,7 +60,7 @@ const setMsg=t=>$('message').textContent=t||'';
 function fillCategories(catId,subId,cat='',sub=''){ $(catId).innerHTML=Object.keys(CATS).map(x=>'<option value="'+esc(x)+'" '+(x===cat?'selected':'')+'>'+esc(x)+'</option>').join('');fillSubs(catId,subId,sub);if(catId==='category')$('subCategoryFilters').innerHTML=Object.values(CATS).flat().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');}
 function fillSubs(catId,subId,selected=''){const cat=$(catId).value;$(subId).innerHTML=(CATS[cat]||[]).map(x=>'<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(x)+'</option>').join('');}
 function status(s){if(!s.is_active||!s.expires_on||s.expires_on<today())return ['Expired / Suspended','bad'];const days=Math.ceil((new Date(s.expires_on+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);if(days<=7)return ['Expiring Soon','warn'];return ['Active','good'];}
-function showGate(title,info,mode){$('gate').classList.remove('hidden');$('dashboard').classList.add('hidden');$('gateTitle').textContent=title;$('gateInfo').textContent=info;$('pinForm').classList.toggle('hidden',!mode);$('signinLink').classList.toggle('hidden',mode||!!user);$('currentPinWrap').classList.add('hidden');$('adminPin').value='';$('pinLabel').textContent=mode==='setup'?'Create a 6-digit Admin PIN':'6-digit Admin PIN';$('pinSubmit').textContent=mode==='setup'?'Save Admin PIN':'Unlock dashboard';pinSetup=mode==='setup';}
+function showGate(title,info,mode){$('gate').classList.remove('hidden');$('dashboard').classList.add('hidden');$('gateTitle').textContent=title;$('gateInfo').textContent=info;$('pinForm').classList.toggle('hidden',!mode);$('signinLink').classList.toggle('hidden',!!mode);$('signinLink').textContent=user?'Sign out & switch Google account':'Sign in with approved Admin account';$('signinLink').href='login.html?next=%2Fadmin.html%3Fadmin%3Dtrue';$('currentPinWrap').classList.add('hidden');$('adminPin').value='';$('pinLabel').textContent=mode==='setup'?'Create a 6-digit Admin PIN':'6-digit Admin PIN';$('pinSubmit').textContent=mode==='setup'?'Save Admin PIN':'Unlock dashboard';pinSetup=mode==='setup';}
 async function init(){
  const {data:{user:u}}=await sb.auth.getUser();user=u;
  if(!user){$('identity').textContent='Not signed in';showGate('Admin sign-in required','Sign in with the approved Supabase Admin account first.',false);$('signinLink').classList.remove('hidden');return;}
@@ -68,10 +68,14 @@ async function init(){
  if(error)throw error;if(!member){$('identity').textContent='Access denied';showGate('Access denied','This Supabase account is not listed as an approved administrator.',false);return;}
  $('identity').textContent='Approved admin · '+(user.email||user.id.slice(0,8));
  const {data:st,error:se}=await sb.rpc('admin_pin_status');if(se)throw se;
- const key='rrc_admin_unlock_'+user.id,until=Number(localStorage.getItem(key)||0);
- if(st?.has_pin&&until>Date.now()){await openDashboard();return;}
+ const key='rrc_admin_unlock_'+user.id;
+ const {data:serverUnlocked,error:unlockError}=await sb.rpc('admin_is_unlocked');
+ if(unlockError)throw unlockError;
+ if(st?.has_pin&&serverUnlocked===true){localStorage.setItem(key,String(Date.now()+8*60*60*1000));await openDashboard();return;}
+ localStorage.removeItem(key);
  showGate(st?.has_pin?'Admin PIN required':'Set your Admin PIN',st?.has_pin?'Enter your 6-digit PIN to continue.':'First-time setup: create a private 6-digit Admin PIN.',st?.has_pin?'verify':'setup');
 }
+$('signinLink').onclick=async e=>{e.preventDefault();if(user){localStorage.removeItem('rrc_admin_unlock_'+user.id);await sb.auth.signOut();}location.replace('login.html?next=%2Fadmin.html%3Fadmin%3Dtrue');};
 $('pinForm').onsubmit=async e=>{e.preventDefault();const pin=$('adminPin').value;if(!/^[0-9]{6}$/.test(pin))return;
  $('pinSubmit').disabled=true;setMsg('');
  try{

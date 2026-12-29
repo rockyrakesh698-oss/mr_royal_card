@@ -9,7 +9,7 @@
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
-const intendedRole=params.get('role')==='owner'?'owner':'customer';let signup=false,busy=false;
+const intendedRole=params.get('role')==='owner'?'owner':'customer';if(intendedRole==='owner'){location.replace('owner-login.html');}let signup=false,busy=false;
 const safeNext=()=>{const n=params.get('next');return n&&n.startsWith('/')&&!n.startsWith('//')&&!n.includes('\\')?n:null};
 function render(){ $('name').hidden=!signup;$('submit').textContent=signup?'Create account':'Sign in';$('toggle').textContent=signup?'Already registered? Sign in':'New customer? Create an account';$('intro').textContent=signup?(intendedRole==='owner'?'Create your account, then register your shop.':'Create your free customer account.'):'Sign in securely to your reward card.'; }
 $('toggle').onclick=e=>{e.preventDefault();signup=!signup;render();};

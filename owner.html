@@ -101,7 +101,7 @@ async function enableOwnerPasskey(){
 }
 function printSticker(){
  if(!qrUrl){$('message').textContent='Shop QR is not ready yet.';return;}
- $('printShop').textContent=shop.name;$('printBusinessType').textContent=(shop.category||'')+(shop.sub_category?' · '+shop.sub_category:'');$('printAddress').textContent=shop.address||'';$('printPhone').textContent=shop.owner_phone?'WhatsApp: '+shop.owner_phone:'';
+ $('printShop').textContent=shop.name;document.querySelector('#printSticker .reward').textContent='Collect '+Number(shop.reward_after||5)+' stamps · '+(shop.reward_text||'Special Reward');$('printBusinessType').textContent=(shop.category||'')+(shop.sub_category?' · '+shop.sub_category:'');$('printAddress').textContent=shop.address||'';$('printPhone').textContent=shop.owner_phone?'WhatsApp: '+shop.owner_phone:'';
  $('printqr').innerHTML='';new QRCode($('printqr'),{text:qrUrl,width:220,height:220});setTimeout(()=>window.print(),300);
 }
 async function logoutOwner(){

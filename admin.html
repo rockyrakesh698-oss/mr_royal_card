@@ -1,5 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120d0e"><title>Super Admin · Royal Reward Card</title>
+<script>
+/* Keep WebAuthn/passkeys on the permanent production hostname. */
+if(location.hostname!=='mrroyalcard.vercel.app'){
+ const target=new URL(location.href);
+ target.hostname='mrroyalcard.vercel.app';
+ target.protocol='https:';
+ target.port='';
+ location.replace(target.toString());
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="config.js"></script>
 <style>
 :root{--bg:#100d0e;--panel:#1d1718;--line:#49353a;--gold:#f4c45e;--gold2:#ffe7a5;--red:#c72f42;--muted:#c8b9bb;--green:#8fdda9;--bad:#ff9ca6}
@@ -8,7 +18,7 @@
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="mark">R</div><div><div class="eyebrow">ROYAL REWARD CARD</div><h1>Super Admin Panel</h1><div id="identity" class="muted">Checking admin access…</div></div></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button class="danger" id="logout">Logout</button></div></header>
 <div id="message" class="msg" role="status"></div>
-<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><p class="muted" id="gateHelp">Use your registered phone screen lock / passkey.</p><button id="passkeyAction" type="button">Unlock with phone screen lock</button><p id="passkeyStatus" class="msg" role="status"></p><p style="margin:14px 0 0"><a href="admin-phone-login.html" id="setupLink" style="color:var(--gold2)">Mobile + Admin PIN login</a></p><a href="#" id="forgotPinLink" class="subtle-link">Forgot Admin PIN?</a></section>
+<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><p class="muted" id="gateHelp">Use your registered phone screen lock / passkey.</p><button id="passkeyAction" type="button">Unlock with phone screen lock</button><p id="passkeyStatus" class="msg" role="status"></p><p style="margin:14px 0 0"><a href="admin-phone-login.html" id="setupLink" style="color:var(--gold2)">First-time device setup (one-time phone + PIN)</a></p><a href="#" id="forgotPinLink" class="subtle-link">Forgot Admin PIN?</a></section>
 <div id="dashboard" class="hidden">
 <section class="stats">
 <div class="stat"><small>Total shops</small><strong id="total">0</strong></div>
@@ -79,7 +89,7 @@ async function init(){
  const {data:{user:u}}=await sb.auth.getUser();user=u;
  if(!user){
   $('identity').textContent='Passkey login';
-  showGate('Super Admin unlock','Use the passkey registered on this phone. For first-time setup only, sign in once with your mobile number and existing 6-digit PIN.');
+  showGate('Super Admin unlock','Use the passkey registered on this phone. For first-time device setup only, use the one-time mobile + PIN login. After registering this phone, future logins use the phone screen lock without an Admin PIN.');
   $('passkeyAction').textContent='Unlock with phone screen lock';
   $('passkeyAction').onclick=async()=>{const b=$('passkeyAction');b.disabled=true;$('passkeyStatus').textContent='Waiting for phone screen-lock verification…';try{const {error}=await sb.auth.signInWithPasskey();if(error)throw error;location.replace('admin.html?admin=true');}catch(e){$('passkeyStatus').textContent=e.message||'Passkey login failed.';}finally{b.disabled=false;}};
   return;

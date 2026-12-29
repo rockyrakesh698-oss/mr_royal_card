@@ -47,9 +47,9 @@ async function lookupCustomer(e){
  e.preventDefault();const phone=$('customerphone').value.trim(),box=$('customerresult');box.innerHTML='Searching…';
  try{const {data,error}=await sb.rpc('owner_pin_customer_lookup',{p_session:sessionToken,p_phone:phone});if(error)throw error;
   const c=data?.[0];if(!c){box.innerHTML='<div class="result">No customer found with this registered number.</div>';stampCustomer=null;return;}
-  stampCustomer=c;const n=Math.min(5,Number(c.stamp_count)||0);
-  box.innerHTML='<div class="result"><b>'+esc(c.customer_name)+'</b><p class="muted">+91 '+esc(phone)+'</p><div class="stampbar">'+Array.from({length:required},(_,i)=>i+1).map(i=>'<span class="stamp '+(i<=n?'filled':'')+'">'+(i<=n?'✓':i)+'</span>').join('')+'</div><p><b>'+n+' / '+required+' stamps</b></p>'+(n>=required?'<button id="claim" '+(shop.expires_on<today()?'disabled':'')+'>Claim Free Reward</button>':'<span class="pill">Need '+(5-n)+' more stamp(s)</span>')+'</div>';
-  if(n>=5&&shop.expires_on>=today())$('claim').onclick=claimReward;
+  stampCustomer=c;const required=Math.max(1,Number(c.required_stamps)||5),n=Math.min(required,Number(c.stamp_count)||0);
+  box.innerHTML='<div class="result"><b>'+esc(c.customer_name)+'</b><p class="muted">+91 '+esc(phone)+'</p><div class="stampbar">'+Array.from({length:required},(_,i)=>i+1).map(i=>'<span class="stamp '+(i<=n?'filled':'')+'">'+(i<=n?'✓':i)+'</span>').join('')+'</div><p><b>'+n+' / '+required+' stamps</b></p>'+(n>=required?'<button id="claim" '+((shop.is_active===false||shop.expires_on<today())?'disabled':'')+'>Claim Free Reward</button>':'<span class="pill">Need '+(required-n)+' more stamp(s)</span>')+'</div>';
+  if(n>=required&&shop.is_active!==false&&shop.expires_on>=today())$('claim').onclick=claimReward;
  }catch(err){box.innerHTML='<div class="result error">'+esc(err.message||'Lookup failed')+'</div>';}
 }
 async function claimReward(){
@@ -70,7 +70,11 @@ async function editDetails(){
   await init();
  }catch(e){$('message').textContent=e.message||'Could not update shop details.';b.disabled=false;}};
 }
-async function saveOffer(e){\n e.preventDefault();const b=e.submitter;b.disabled=true;$('offerMessage').textContent='Saving offer…';\n try{const {data,error}=await sb.rpc('owner_pin_update_offer',{p_session:sessionToken,p_reward_type:$('offerType').value,p_reward_text:$('offerTitle').value.trim(),p_offer_description:$('offerDescription').value.trim(),p_reward_after:Number($('offerRequired').value)});if(error)throw error;$('offerMessage').textContent=data?.message||'Offer updated.';await init();}\n catch(err){$('offerMessage').textContent=err.message||'Could not save offer.';b.disabled=false;}\n}\nasync function changePin(e){
+async function saveOffer(e){
+ e.preventDefault();const b=e.submitter;b.disabled=true;$('offerMessage').textContent='Saving offer…';
+ try{const {data,error}=await sb.rpc('owner_pin_update_offer',{p_session:sessionToken,p_reward_type:$('offerType').value,p_reward_text:$('offerTitle').value.trim(),p_offer_description:$('offerDescription').value.trim(),p_reward_after:Number($('offerRequired').value)});if(error)throw error;$('offerMessage').textContent=data?.message||'Offer updated.';await init();}
+ catch(err){$('offerMessage').textContent=err.message||'Could not save offer.';b.disabled=false;}
+}\nasync function changePin(e){
  e.preventDefault();const b=e.submitter;b.disabled=true;$('pinMessage').textContent='';
  try{const {data,error}=await sb.rpc('owner_pin_change',{p_session:sessionToken,p_old_pin:$('oldPin').value,p_new_pin:$('newPin').value});if(error)throw error;
  $('pinMessage').textContent=data?.message||'PIN changed successfully.';$('oldPin').value='';$('newPin').value='';

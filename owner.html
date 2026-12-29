@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop dashboard · Royal Reward Card</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="config.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;padding:22px;background:#100b1d;color:#fff;font:16px system-ui}.wrap{max-width:900px;margin:auto}h1,h2{color:#ffd166}.card{background:#1d152a;border:1px solid #42304f;border-radius:18px;padding:20px;margin:14px 0}input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #514263;font:inherit}input,select{background:#100b1d;color:#fff}button{background:#ffd166;color:#20142d;font-weight:800;border:0}a{color:#ffd166}.muted{color:#c1b7cc}#msg{color:#ffb5b5}#qrcode{background:white;padding:12px;display:inline-block;margin:10px 0}</style></head>
+<body><main class="wrap"><h1>Shop Owner Dashboard</h1><p class="muted" id="identity">Loading…</p><button id="logout">Sign out</button><p id="msg"></p><section id="content"></section><p><a href="index.html">Home</a></p></main>
+<script>
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);let currentUser;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html?role=owner');return;}currentUser=user;$('identity').textContent=user.email;
+ const {data:shops,error}=await sb.from('shops').select('id,name,category,reward_after,reward_text,expires_on,lat,lng').eq('owner_id',user.id).order('created_at',{ascending:true});
+ if(error)throw error;
+ if(!shops?.length){await showCreate();return;}
+ const shop=shops[0],active=shop.expires_on>=new Date().toISOString().slice(0,10);
+ $('content').innerHTML='<section class="card"><h2>'+esc(shop.name)+'</h2><p class="muted">'+esc(shop.category||'Shop')+' · Reward after '+shop.reward_after+' visits</p><p>Subscription: '+(active?'Active until '+esc(shop.expires_on):'Awaiting admin activation')+'</p><div id="qrwrap"></div><p class="muted">Display this QR at your shop. Customers must be physically near the registered shop location.</p><h3>Recent visits</h3><div id="history">Loading…</div></section>';
+ const {data:qr,error:qrError}=await sb.rpc('owner_shop_qr',{p_shop:shop.id});if(qrError)throw qrError;
+ const row=qr?.[0];if(row){const url=new URL('scan.html',location.href);url.searchParams.set('shop',row.shop_id);url.searchParams.set('key',row.qr_secret);$('qrwrap').innerHTML='<div id="qrcode"></div><p><a href="'+esc(url.href)+'">Open scan link</a></p>' ;new QRCode($('qrcode'),{text:url.href,width:210,height:210});}
+ const {data:rows,error:histError}=await sb.rpc('owner_scans',{p_shop:shop.id});if(histError)throw histError;
+ $('history').innerHTML=rows?.length?'<ul>'+rows.map(r=>'<li>'+new Date(r.scanned_at).toLocaleString()+' · '+(r.free?'Reward redeemed':'Visit recorded')+'</li>').join('')+'</ul>':'No visits yet.';
+}
+async function showCreate(){
+ const {data:cats,error}=await sb.from('categories').select('name').order('name');if(error)throw error;
+ $('content').innerHTML='<section class="card"><h2>Register your shop</h2><form id="create"><input id="shopname" required minlength="2" maxlength="100" placeholder="Shop name"><select id="category" required><option value="">Choose category</option>'+(cats||[]).map(c=>'<option>'+esc(c.name)+'</option>').join('')+'</select><input id="lat" type="number" step="any" required placeholder="Shop latitude"><input id="lng" type="number" step="any" required placeholder="Shop longitude"><button type="button" id="loc">Use my current location</button><input id="reward" maxlength="150" placeholder="Reward description (e.g. Free item)"><button>Create shop</button></form><p class="muted">Your shop is created inactive until an administrator activates its subscription. Keep your shop location accurate.</p></section>';
+ $('loc').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{$('lat').value=p.coords.latitude;$('lng').value=p.coords.longitude;},()=>{$('msg').textContent='Location permission was not granted.';});
+ $('create').onsubmit=async e=>{e.preventDefault();try{const {data,error}=await sb.rpc('create_my_shop',{p_name:$('shopname').value.trim(),p_category:$('category').value,p_lat:Number($('lat').value),p_lng:Number($('lng').value),p_reward_type:'free_item',p_reward_text:$('reward').value.trim()||'Free reward',p_reward_after:5});if(error)throw error;await load();}catch(err){$('msg').textContent=err.message;}};
+}
+$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('index.html');};
+load().catch(e=>$('msg').textContent=e.message||'Could not load shop dashboard.');
+</script></body></html>

@@ -1,27 +1,158 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My rewards · Royal Reward Card</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
-<style>*{box-sizing:border-box}body{margin:0;padding:22px;background:#100b1d;color:#fff;font:16px system-ui}.wrap{max-width:850px;margin:auto}h1{color:#ffd166}.muted{color:#bdb2ca}.card{background:#1d152a;border:1px solid #42304f;border-radius:18px;padding:20px;margin:14px 0}.track{display:flex;gap:7px;margin:14px 0}.dot{height:10px;flex:1;border-radius:8px;background:#493b57}.dot.on{background:#ffd166}a,button{color:#ffd166}button{background:#ffd166;color:#20142d;border:0;border-radius:10px;padding:11px 16px;font-weight:800}#msg{color:#ffb5b5}</style></head>
-<body><main class="wrap"><h1>My Reward Cards</h1><p class="muted" id="hello">Loading your cards…</p><button id="logout">Sign out</button><p id="msg"></p><section id="cards"></section><p><a href="index.html">Home</a></p></main>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#110d12">
+<title>Royal Reward Card</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#100d10;--panel:#1c171b;--panel2:#251c21;--line:#49343c;--gold:#f4c45e;--gold2:#ffe6a2;--red:#c52e3e;--white:#fff;--muted:#c9bdc0;--green:#9ce2b4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#49202b 0,#1b1217 38%,var(--bg) 75%);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:18px 14px 40px}.wrap{width:min(100%,520px);margin:auto}.brand{text-align:center;padding:12px 8px 18px}.crown{width:52px;height:52px;border-radius:17px;margin:0 auto 9px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold2),#b47a22);color:#241710;font-size:27px;font-weight:1000;box-shadow:0 8px 30px #0006}.eyebrow{letter-spacing:3px;font-size:10px;color:var(--gold);font-weight:900}.brand h1{font-size:25px;letter-spacing:1px;margin:3px 0}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#251c21,#191418);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 35px #0003}.shopname{font-size:22px;font-weight:900;color:var(--gold2);margin:0 0 5px}.category{display:inline-block;border:1px solid #97733b;color:var(--gold2);border-radius:30px;padding:4px 10px;font-size:11px;font-weight:800}.address{font-size:13px;margin:9px 0 0;color:var(--muted)}.offerhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.offerbadge{display:inline-block;border-radius:30px;background:#46212b;color:#ffd9a0;padding:5px 10px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}.offer-title{font-size:21px;font-weight:900;margin:10px 0 4px;color:var(--gold2)}.offer-desc{margin:0;color:var(--muted)}.stamptitle{display:flex;justify-content:space-between;gap:10px;align-items:center}.stamptitle h2{font-size:17px;margin:0}.count{font-size:13px;color:var(--gold2);font-weight:900}.stampgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}.stamp{aspect-ratio:1;border:1px dashed #826b52;border-radius:15px;display:grid;place-items:center;background:#161115;color:#a99ba0;font-weight:900;position:relative;min-width:0}.stamp.earned{background:linear-gradient(145deg,#ffe6a2,#d39a32);color:#25150d;border:1px solid #fff0bc;box-shadow:0 4px 12px #b77b2340}.stamp small{display:block;font-size:9px;line-height:1.2}.stamp strong{font-size:22px}.progress{height:8px;background:#46383e;border-radius:99px;overflow:hidden}.progress>span{display:block;height:100%;background:linear-gradient(90deg,#b51e32,var(--gold));border-radius:99px;transition:width .25s}.remaining{margin:11px 0 0;color:var(--muted);font-size:13px}.cooldown{border:1px solid #886d37;background:#2c2418;border-radius:14px;padding:13px;margin-top:13px;text-align:center}.timer{font-size:24px;letter-spacing:1px;color:var(--gold2);font-weight:950;font-variant-numeric:tabular-nums}.unlocked{border:1px solid var(--gold);background:linear-gradient(145deg,#4a2026,#2c1c20);text-align:center;padding:20px}.unlocked h2{font-size:24px;color:var(--gold2);margin:4px 0}.unlocked p{margin:7px 0;color:#f8e7c7}.btn{width:100%;min-height:48px;border:0;border-radius:13px;background:linear-gradient(135deg,#ffe6a2,#d39a32);color:#21150d;font:900 15px system-ui;cursor:pointer;padding:12px 16px;margin-top:12px}.btn:disabled{opacity:.55}.btn.secondary{background:#33262b;color:#fff;border:1px solid #60434b}.field label{display:block;font-size:13px;font-weight:800;margin:0 0 6px}.field input{width:100%;min-height:48px;padding:12px;border-radius:12px;border:1px solid #72545d;background:#100d10;color:#fff;font:inherit;letter-spacing:1px}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}.msg{min-height:22px;color:#ffd0d0;font-size:13px}.inactive{border-color:#8e3441;text-align:center;padding:30px 20px}.inactive h2{color:#ffb6be}.hidden{display:none!important}.claimshow{border:2px dashed var(--gold);border-radius:16px;padding:18px;text-align:center;margin-top:14px}.claimshow .big{font-size:26px;color:var(--gold2);font-weight:1000}.footer{text-align:center;color:#998b91;font-size:11px;padding:20px 0}.footer b{color:var(--gold)}@media(min-width:420px){.stampgrid{gap:12px}.stamp{border-radius:17px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><div class="crown">R</div><div class="eyebrow">ROYAL REWARD CARD</div><h1>VISIT. COLLECT. REDEEM.</h1><div class="muted" style="font-size:12px">Your loyalty deserves a royal reward.</div></header>
+<section class="panel" id="shopPanel"><div class="muted">Loading shop details…</div></section>
+<section class="panel hidden" id="loginPanel"><h2 style="margin:0 0 5px;color:var(--gold2)">Your reward card</h2><p class="muted" style="margin-top:0">Enter your 10-digit mobile number to create or view your card. No password or OTP.</p><form id="phoneForm"><div class="field"><label for="phone">WhatsApp / Mobile Number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required></div><button class="btn" id="continueBtn" type="submit">Continue to My Card</button></form><p class="hint">Your card is saved to this phone and browser. Keep using the same device/browser to access it.</p><p class="msg" id="loginMsg"></p></section>
+<section class="panel hidden" id="offerPanel"></section>
+<section class="panel hidden" id="cardPanel"></section>
+<section class="panel hidden" id="statusPanel"></section>
+<div class="footer">POWERED BY <b>ROYAL REWARD CARD</b><br>One stamp per shop every 12 hours · Terms apply</div>
+</main>
 <script>
-const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);
-(async()=>{
- const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html?role=customer');return;}
- $('hello').textContent='Signed in as '+user.email;
- const [shopsRes,scansRes,rewardsRes]=await Promise.all([
-  sb.from('shops').select('id,name,category,sub_category,reward_after,reward_text,expires_on').gte('expires_on',new Date().toISOString().slice(0,10)).order('name'),
-  sb.from('scans').select('shop_id,scanned_at').eq('customer_id',user.id).order('scanned_at',{ascending:false}),
-  sb.from('rewards').select('shop_id,claimed_at').eq('customer_id',user.id).order('claimed_at',{ascending:false})
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const params=new URLSearchParams(location.search),shopId=params.get('shop'),qrSecret=params.get('key');
+const $=id=>document.getElementById(id),PHONE_KEY='rrc_customer_phone';
+let shop=null,user=null,phone='',scanAttempted=false,cooldownUntil=null,timer=null,card={count:0,required:5,lastActivity:null};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const offerLabel=t=>({free_item:'Free Item',discount:'Discount',custom_offer:'Custom Offer'}[t]||'Special Offer');
+function message(el,text){$(el).textContent=text;}
+function showInactive(){
+ $('shopPanel').innerHTML='<div class="inactive"><div style="font-size:42px">🔒</div><h2>Card Temporarily Inactive</h2><p class="muted">This shop reward QR is inactive or its monthly plan has expired.</p><b>Please contact Shop Owner.</b></div>';
+ ['loginPanel','offerPanel','cardPanel','statusPanel'].forEach(id=>$(id).classList.add('hidden'));
+}
+async function loadShop(){
+ if(!shopId){$('shopPanel').innerHTML='<div class="msg">Invalid QR link. Shop ID is missing.</div>';return;}
+ const {data,error}=await sb.rpc('customer_shop_info',{p_shop:shopId});
+ if(error||!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
+ shop=data;
+ $('shopPanel').innerHTML='<div class="eyebrow">WELCOME TO</div><h2 class="shopname">'+esc(shop.name)+'</h2><span class="category">'+esc(shop.category||'Business')+(shop.sub_category?' • '+esc(shop.sub_category):'')+'</span><p class="address">'+esc(shop.address||'')+'</p>';
+ if(!shop.plan_active){showInactive();return;}
+ $('loginPanel').classList.remove('hidden');
+ $('phone').value=localStorage.getItem(PHONE_KEY)||'';
+ const {data:{user:currentUser}}=await sb.auth.getUser();user=currentUser;
+ if(user){
+  const {data:profile}=await sb.from('profiles').select('phone,full_name').eq('user_id',user.id).maybeSingle();
+  if(profile?.phone){phone=profile.phone;localStorage.setItem(PHONE_KEY,phone);await afterLogin();}
+  else if($('phone').value){await linkPhone($('phone').value);}
+ }
+}
+async function linkPhone(value){
+ const clean=String(value||'').replace(/\D/g,'');
+ if(!/^\d{10}$/.test(clean)){message('loginMsg','Enter a valid 10-digit mobile number.');return;}
+ $('continueBtn').disabled=true;message('loginMsg','Setting up your secure reward card…');
+ try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session){
+   const {data,error}=await sb.auth.signInAnonymously();
+   if(error)throw error;
+   user=data.user;
+  }else{user=sessionData.session.user;}
+  const {data,error}=await sb.rpc('customer_set_phone',{p_phone:clean});
+  if(error)throw error;
+  phone=clean;localStorage.setItem(PHONE_KEY,clean);
+  await afterLogin();
+ }catch(e){
+  message('loginMsg',e.message||'Could not create your reward card. Please try again.');
+  if(String(e.message||'').toLowerCase().includes('anonymous'))message('loginMsg','Anonymous sign-in is not enabled yet. Shop Owner must enable Authentication → Providers → Anonymous Sign-ins in Supabase.');
+ }finally{$('continueBtn').disabled=false;}
+}
+async function afterLogin(){
+ $('loginPanel').classList.add('hidden');
+ renderOffer();
+ await refreshCard();
+ if(qrSecret&&!scanAttempted&&card.count<card.required){
+  scanAttempted=true;
+  if(cooldownUntil&&new Date(cooldownUntil).getTime()>Date.now())renderCooldown();
+  else await attemptStamp();
+ }
+}
+function renderOffer(){
+ $('offerPanel').classList.remove('hidden');
+ $('offerPanel').innerHTML='<div class="offerhead"><span class="eyebrow">ACTIVE SHOP OFFER</span><span class="offerbadge">'+esc(offerLabel(shop.reward_type))+'</span></div><div class="offer-title">'+esc(shop.reward_text||'Special Reward')+'</div><p class="offer-desc">'+esc(shop.offer_description||'Collect the required stamps to unlock this offer.')+'</p><p class="hint">Reward unlocks after <b>'+Number(shop.reward_after||5)+' verified stamps</b>.</p>';
+}
+async function refreshCard(){
+ const [scansRes,rewardsRes]=await Promise.all([
+  sb.from('scans').select('scanned_at').eq('shop_id',shopId).order('scanned_at',{ascending:true}),
+  sb.from('rewards').select('claimed_at').eq('shop_id',shopId).order('claimed_at',{ascending:true})
  ]);
- if(shopsRes.error)throw shopsRes.error;if(scansRes.error)throw scansRes.error;if(rewardsRes.error)throw rewardsRes.error;
- const shops=shopsRes.data||[],scans=scansRes.data||[],rewards=rewardsRes.data||[];
- if(!shops.length){$('cards').innerHTML='<article class="card">No active shops are available yet. Ask your shop to share its Royal Reward QR.</article>';return;}
- $('cards').innerHTML=shops.map(s=>{
-  const lastReward=rewards.find(r=>r.shop_id===s.id)?.claimed_at||'1970-01-01';
-  const count=scans.filter(x=>x.shop_id===s.id&&x.scanned_at>lastReward).length;
-  const n=Math.max(1,s.reward_after||5),progress=Math.min(count,n);
-  return '<article class="card"><h2>'+escapeHtml(s.name)+'</h2><p class="muted"><span style="display:inline-block;padding:4px 9px;border:1px solid #9b762d;border-radius:99px;color:#ffd166;font-size:12px">'+escapeHtml(s.category||'Business')+(s.sub_category?' · '+escapeHtml(s.sub_category):'')+'</span></p><p class="muted">'+progress+' / '+n+' visits</p><div class="track">'+Array.from({length:n},(_,i)=>'<span class="dot '+(i<progress?'on':'')+'"></span>').join('')+'</div><p>'+(progress>=n?'5 visits complete — your next visit is free!':(rewards.some(r=>r.shop_id===s.id)?'Your last reward was redeemed. Start collecting again.':'Keep visiting to unlock your reward.'))+'</p><p class="muted">Last visit: '+(scans.find(x=>x.shop_id===s.id)?.scanned_at?new Date(scans.find(x=>x.shop_id===s.id).scanned_at).toLocaleString():'No visits yet')+'</p></article>';
- }).join('');
-})().catch(e=>$('msg').textContent=e.message||'Could not load cards.');
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('index.html');};
+ if(scansRes.error)throw scansRes.error;if(rewardsRes.error)throw rewardsRes.error;
+ const scans=scansRes.data||[],rewards=rewardsRes.data||[];
+ const lastReward=rewards.length?new Date(rewards[rewards.length-1].claimed_at).getTime():0;
+ const validScans=scans.filter(x=>new Date(x.scanned_at).getTime()>lastReward);
+ const lastScan=validScans.length?new Date(validScans[validScans.length-1].scanned_at).getTime():0;
+ const rewardTime=rewards.length?new Date(rewards[rewards.length-1].claimed_at).getTime():0;
+ const lastActivity=Math.max(lastScan,rewardTime)||null;
+ card={count:validScans.length,required:Math.max(1,Number(shop.reward_after)||5),lastActivity};
+ cooldownUntil=lastActivity?new Date(lastActivity+12*60*60*1000).toISOString():null;
+ renderCard();
+}
+function renderCard(){
+ $('cardPanel').classList.remove('hidden');
+ const n=card.required,count=Math.min(card.count,n),remaining=Math.max(0,n-count),unlocked=count>=n;
+ let slots='';for(let i=1;i<=n;i++)slots+='<div class="stamp '+(i<=count?'earned':'')+'">'+(i<=count?'<strong>✓</strong><small>STAMP</small>':'<strong>'+i+'</strong><small>VISIT</small>')+'</div>';
+ $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p>';
+ if(unlocked){
+  $('statusPanel').classList.remove('hidden');
+  $('statusPanel').innerHTML='<div class="unlocked"><div style="font-size:35px">🏆</div><div class="eyebrow">ROYAL REWARD</div><h2>REWARD UNLOCKED!</h2><p><b>'+esc(shop.reward_text||'Special Reward')+'</b></p><p>'+esc(shop.offer_description||'Show this screen to the shop owner to redeem your reward.')+'</p><button class="btn" id="showClaim">Show to Shop Owner to Claim</button><div class="claimshow hidden" id="claimShow"><div class="eyebrow">CUSTOMER REWARD PASS</div><div class="big">REWARD READY</div><p>'+esc(phone)+'</p><p>'+esc(shop.name)+'</p><p>'+esc(shop.reward_text||'Special Reward')+'</p><small>Shop Owner: search this mobile number and confirm redemption in Owner Panel.</small></div></div>';
+  $('showClaim').onclick=()=>{$('claimShow').classList.toggle('hidden');};
+ }else{$('statusPanel').classList.add('hidden');}
+}
+function renderCooldown(){
+ if(!cooldownUntil)return;
+ $('statusPanel').classList.remove('hidden');
+ $('statusPanel').innerHTML='<div class="cooldown"><div class="eyebrow">NEXT STAMP AVAILABLE IN</div><div class="timer" id="timerText">12:00:00</div><div class="hint">You already received a stamp from this shop. Please wait until the cooldown ends.</div></div>';
+ updateTimer();
+ if(timer)clearInterval(timer);
+ timer=setInterval(updateTimer,1000);
+}
+function updateTimer(){
+ const left=Math.max(0,new Date(cooldownUntil).getTime()-Date.now());
+ const h=Math.floor(left/3600000),m=Math.floor((left%3600000)/60000),s=Math.floor((left%60000)/1000);
+ const el=$('timerText');if(el)el.textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+ if(left<=0){if(timer)clearInterval(timer);message('statusPanel','Your next stamp is available now. Scan the shop QR again when you are at the counter.');}
+}
+async function attemptStamp(){
+ if(!qrSecret)return;
+ if(card.count>=card.required){renderCard();return;}
+ if(cooldownUntil&&new Date(cooldownUntil).getTime()>Date.now()){renderCooldown();return;}
+ if(!navigator.geolocation){message('statusPanel','Location access is required to verify your shop visit.');return;}
+ $('statusPanel').classList.remove('hidden');
+ $('statusPanel').innerHTML='<div class="cooldown">📍 Verifying your visit at the shop… Please allow location access.</div>';
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const {data,error}=await sb.rpc('do_scan',{p_shop:shopId,p_secret:qrSecret,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude});
+   if(error)throw error;
+   if(!data?.ok){
+    if(data?.next_available_at){cooldownUntil=data.next_available_at;renderCooldown();}
+    else{$('statusPanel').innerHTML='<div class="cooldown">'+esc(data?.msg||'Visit could not be verified.')+'</div>';}
+    await refreshCard();return;
+   }
+   await refreshCard();
+   if(data.free||card.count>=card.required){renderCard();}
+   else{
+    $('statusPanel').classList.remove('hidden');
+    $('statusPanel').innerHTML='<div class="cooldown" style="border-color:#6c8e70;background:#18271e"><b style="color:var(--green)">✓ VISIT VERIFIED — STAMP ADDED</b><p class="hint">Your reward card has been updated.</p></div>';
+   }
+  }catch(e){$('statusPanel').innerHTML='<div class="cooldown">'+esc(e.message||'Could not verify this visit.')+'</div>';}
+ },()=>{
+  $('statusPanel').innerHTML='<div class="cooldown">Location permission is needed to add a stamp. Allow location in Chrome settings and scan again.</div>';
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+$('phoneForm').addEventListener('submit',e=>{e.preventDefault();linkPhone($('phone').value);});
+(async()=>{
+ try{await loadShop();}catch(e){$('shopPanel').innerHTML='<div class="msg">'+esc(e.message||'Could not load shop.')+'</div>';}
+})();
 </script></body></html>

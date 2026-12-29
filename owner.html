@@ -28,12 +28,13 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'n
 const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Not set';
 function clearSession(){localStorage.removeItem(SESSION_KEY);localStorage.removeItem(SHOP_KEY);localStorage.removeItem(LOGIN_KEY);sessionStorage.removeItem(UNLOCK_KEY);sessionToken='';}
 function goLogin(){clearSession();location.replace('owner-login.html');}
+async function loadBusinessCategoryMaster(){const {data,error}=await sb.from('categories').select('id,name').eq('is_active',true).order('sort_order').order('name');if(error)throw error;const rows=data||[];const ids=rows.map(x=>x.id);let items=[];if(ids.length){const {data:subRows,error:subError}=await sb.from('category_items').select('category_id,name').in('category_id',ids).eq('is_active',true).order('sort_order').order('name');if(subError)throw subError;items=subRows||[];}Object.keys(BUSINESS_CATEGORIES).forEach(k=>delete BUSINESS_CATEGORIES[k]);rows.forEach(cat=>{BUSINESS_CATEGORIES[cat.name]=items.filter(x=>x.category_id===cat.id).map(x=>x.name);});}
 async function init(){
  $('message').textContent='';
  if(sessionStorage.getItem(UNLOCK_KEY)!=='1'||localStorage.getItem(LOGIN_KEY)!=='true'||!sessionToken||!localStorage.getItem(SHOP_KEY)){goLogin();return;}
  const {data,error}=await sb.rpc('owner_pin_dashboard',{p_session:sessionToken});
  if(error||!data?.shop){goLogin();return;}
- shop=data.shop;stats=data.stats||{};
+ shop=data.shop;stats=data.stats||{};await loadBusinessCategoryMaster();
  if(shop.id!==localStorage.getItem(SHOP_KEY)){goLogin();return;}
  const qr=data.qr;
  if(qr){const u=new URL('customer.html',location.href);u.searchParams.set('shop',qr.shop_id);u.searchParams.set('key',qr.qr_secret);qrUrl=u.href;}

@@ -104,7 +104,7 @@ function renderSlots(){
  document.querySelectorAll('[data-slot-print]').forEach(b=>b.onclick=()=>printSlot(b.dataset.slotPrint));
 }
 function renderCodeOptions(){const free=slots.filter(s=>!s.shop_id);$('shopCode').innerHTML=free.length?free.map(s=>'<option value="'+esc(s.slot_code)+'">'+esc(s.slot_code)+' · unused QR</option>').join(''):'<option value="">No unused QR slots — generate one above</option>';}
-function qrUrl(code,key){const u=new URL('customer.html',location.href);u.searchParams.set('code',code);u.searchParams.set('key',key);return u.href;}
+function qrUrl(code,key){const u=new URL('customer.html',location.href);u.searchParams.set('shop',code);u.searchParams.set('key',key);return u.href;}
 function slotFor(code){return slots.find(s=>s.slot_code===code);}
 function downloadSlot(code){const s=slotFor(code);if(!s)return;const box=document.createElement('div');new QRCode(box,{text:qrUrl(code,s.qr_secret),width:600,height:600});setTimeout(()=>{const canvas=box.querySelector('canvas'),img=box.querySelector('img'),url=canvas?canvas.toDataURL('image/png'):img?.src;if(!url){setMsg('QR image could not be generated.');return;}const a=document.createElement('a');a.href=url;a.download=code+'-Royal-Reward-QR.png';a.click();},250);}
 function printSlot(code){const s=slotFor(code);if(!s)return;const shop=shops.find(x=>x.shop_code===code);$('printName').textContent=shop?.name||'Royal Reward Card';$('printCode').textContent=code;$('printOffer').textContent=shop?(shop.reward_text||'Collect '+shop.reward_after+' stamps for reward'):'Scan to open your reward card';$('printAddress').textContent=shop?.address||'Shop QR activation pending';$('printQr').innerHTML='';new QRCode($('printQr'),{text:qrUrl(code,s.qr_secret),width:210,height:210});window.print();}

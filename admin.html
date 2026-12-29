@@ -8,7 +8,7 @@
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="mark">R</div><div><div class="eyebrow">ROYAL REWARD CARD</div><h1>Super Admin Panel</h1><div id="identity" class="muted">Checking admin access…</div></div></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button class="danger" id="logout">Logout</button></div></header>
 <div id="message" class="msg" role="status"></div>
-<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><form id="pinForm" class="hidden"><div class="field"><label id="pinLabel">6-digit Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div><div class="field hidden" id="currentPinWrap"><label>Current Admin PIN</label><input id="currentPin" type="password" inputmode="numeric" maxlength="6"></div><button id="pinSubmit" type="submit">Unlock dashboard</button></form><a href="login.html?next=%2Fadmin.html%3Fadmin%3Dtrue" id="signinLink" class="hidden">Sign in with approved Admin account</a></section>
+<section id="gate" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h2 id="gateTitle">Admin verification</h2><p id="gateInfo" class="muted">Checking approved admin account…</p><form id="pinForm" class="hidden"><div class="field"><label id="pinLabel">6-digit Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div><div class="field hidden" id="currentPinWrap"><label>Current Admin PIN</label><input id="currentPin" type="password" inputmode="numeric" maxlength="6"></div><button id="pinSubmit" type="submit">Unlock dashboard</button></form><a href="login.html?next=%2Fadmin.html%3Fadmin%3Dtrue" id="signinLink" class="hidden">Sign in with approved Admin account</a><p style="margin:14px 0 0"><a href="admin-phone-login.html" style="color:var(--gold2)">Login with Super Admin mobile + PIN</a></p></section>
 <div id="dashboard" class="hidden">
 <section class="stats">
 <div class="stat"><small>Total shops</small><strong id="total">0</strong></div>
@@ -38,7 +38,8 @@
 <div class="field"><label>Monthly plan</label><input value="₹300 / 30 days · starts after payment" disabled></div>
 </div><button id="createBtn" type="submit">Create shop & activate QR slot</button></form></section>
 <div class="head"><h2>Admin security</h2><button class="secondary" id="changePinBtn">Change Admin PIN</button></div>
-<p class="muted">Admin PIN is verified by Supabase and protected by a 5-attempt / 15-minute lockout. Your approved Supabase Admin account remains the primary access control.</p>
+<section class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 6px;color:var(--gold2)">Enable Super Admin phone login</h3><p class="muted">Bind your mobile number to this already-approved admin account. Your existing 6-digit Admin PIN will be used. Setup requires the current verified admin session.</p><form id="phoneBindForm"><div class="field"><label>Super Admin 10-digit mobile number</label><input id="adminPhone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" value="9542366121" required></div><button id="bindPhoneBtn" type="submit">Enable phone + PIN login</button><span id="phoneBindStatus" class="muted" style="margin-left:10px"></span></form></section>
+<p class="muted">Admin PIN is verified by Supabase and protected by a 5-attempt / 15-minute lockout. Phone login does not use SMS, email, or Google as a login factor. Keep the existing admin sign-in as a recovery option until phone login is tested successfully.</p>
 </div>
 </main>
 <div id="editModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2>Edit shop details</h2><button class="secondary" id="closeEdit">Close</button></div><form id="editForm"><input id="editId" type="hidden"><div class="formgrid">
@@ -53,7 +54,7 @@
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id),CATS={"Food & Dining":["Hotel","Restaurant","Family Dining","Fast Food / Quick Bite","Biryani Point","Cloud Kitchen","Tiffin Center","Bakery","Sweets & Snacks Shop","Meat / Seafood Shop","Pickle / Homemade Food Store"],"Drinks & Cafes":["Tea Point","Coffee Shop / Cafe","Juice Center","Milkshake / Lassi Point","Ice Cream Parlour"],"Grocery & Daily Needs":["Kirana Store","Super Market","Provision Store","Organic / Dry Fruits Store","Dairy / Milk Parlour","Fruits & Vegetables Shop"],"Beauty & Wellness":["Saloon (Men's)","Beauty Parlour (Women's)","Unisex Salon & Spa","Nail / Makeup Studio","Gym & Fitness Center"],"Retail & Other Services":["Medical / Pharmacy","Mobile & Accessories Shop","Clothing / Boutique","Footwear Store","Car / Bike Wash & Detailing","Pet Shop / Grooming","Opticals","Laundry / Dry Cleaning","Stationery & Gift Shop","Custom / Other"]};
-let user=null,shops=[],slots=[],pinSetup=false;
+let user=null,shops=[],slots=[],pinSetup=false,adminPhone='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const setMsg=t=>$('message').textContent=t||'';
@@ -64,9 +65,9 @@ function showGate(title,info,mode){$('gate').classList.remove('hidden');$('dashb
 async function init(){
  const {data:{user:u}}=await sb.auth.getUser();user=u;
  if(!user){$('identity').textContent='Not signed in';showGate('Admin sign-in required','Sign in with the approved Supabase Admin account first.',false);$('signinLink').classList.remove('hidden');return;}
- const {data:member,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ const {data:member,error}=await sb.from('admins').select('user_id,admin_phone').eq('user_id',user.id).maybeSingle();
  if(error)throw error;if(!member){$('identity').textContent='Access denied';showGate('Access denied','This Supabase account is not listed as an approved administrator.',false);return;}
- $('identity').textContent='Approved admin · '+(user.email||user.id.slice(0,8));
+ adminPhone=member.admin_phone||'';$('identity').textContent='Approved admin · '+(user.email||user.id.slice(0,8));if($('adminPhone'))$('adminPhone').value=adminPhone||'9542366121';if($('phoneBindStatus'))$('phoneBindStatus').textContent=adminPhone?'Phone login enabled · •••• '+adminPhone.slice(-4):'Not configured';
  const {data:st,error:se}=await sb.rpc('admin_pin_status');if(se)throw se;
  const key='rrc_admin_unlock_'+user.id;
  const {data:serverUnlocked,error:unlockError}=await sb.rpc('admin_is_unlocked');
@@ -84,6 +85,7 @@ $('pinForm').onsubmit=async e=>{e.preventDefault();const pin=$('adminPin').value
  }catch(err){$('gateInfo').textContent=err.message||'PIN verification failed.';$('adminPin').value='';}
  finally{$('pinSubmit').disabled=false;}
 };
+$('phoneBindForm').onsubmit=async e=>{e.preventDefault();const phone=$('adminPhone').value.trim();if(!/^[0-9]{10}$/.test(phone)){setMsg('Enter a valid 10-digit mobile number.');return;}if(!confirm('Enable Super Admin login for '+phone+' using your existing 6-digit Admin PIN?'))return;$('bindPhoneBtn').disabled=true;try{const {data,error}=await sb.rpc('admin_bind_phone_login',{p_phone:phone});if(error)throw error;adminPhone=phone;$('phoneBindStatus').textContent='Enabled · •••• '+phone.slice(-4);setMsg('Phone + PIN login enabled. Test it in a private/incognito tab before removing the old sign-in.');}catch(err){setMsg(err.message||'Could not enable phone login.');}finally{$('bindPhoneBtn').disabled=false;}};
 async function openDashboard(){$('gate').classList.add('hidden');$('dashboard').classList.remove('hidden');fillCategories('category','subcategory');fillCategories('editCategory','editSubcategory');await loadData();}
 async function loadData(){
  setMsg('');const [sr,qr]=await Promise.all([sb.from('shops').select('id,shop_code,name,owner_name,owner_phone,address,category,sub_category,reward_after,reward_type,reward_text,offer_description,expires_on,is_active,created_at,monthly_price').order('created_at',{ascending:false}),sb.rpc('admin_list_qr_slots')]);

@@ -22,7 +22,7 @@
 </main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const params=new URLSearchParams(location.search),shopId=params.get('shop'),qrSecret=params.get('key');
+const params=new URLSearchParams(location.search),qrCode=params.get('code'),qrSecret=params.get('key');let shopId=params.get('shop');
 const $=id=>document.getElementById(id),PHONE_KEY='rrc_customer_phone';
 let shop=null,user=null,phone='',scanAttempted=false,cooldownUntil=null,timer=null,card={count:0,required:5,lastActivity:null};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,11 +32,18 @@ function showInactive(){
  $('shopPanel').innerHTML='<div class="inactive"><div style="font-size:42px">🔒</div><h2>Card Temporarily Inactive</h2><p class="muted">This shop reward QR is inactive or its monthly plan has expired.</p><b>Please contact Shop Owner.</b></div>';
  ['loginPanel','offerPanel','cardPanel','statusPanel'].forEach(id=>$(id).classList.add('hidden'));
 }
+async function fetchShopInfo(){
+ if(qrCode){const {data,error}=await sb.rpc('customer_resolve_qr',{p_code:qrCode,p_secret:qrSecret||''});if(error)throw error;return data;}
+ if(!shopId)return null;
+ const {data,error}=await sb.rpc('customer_shop_info',{p_shop:shopId});if(error)throw error;return data;
+}
 async function loadShop(){
- if(!shopId){$('shopPanel').innerHTML='<div class="msg">Invalid QR link. Shop ID is missing.</div>';return;}
- const {data,error}=await sb.rpc('customer_shop_info',{p_shop:shopId});
- if(error||!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
- shop=data;
+ if(!shopId&&!qrCode){$('shopPanel').innerHTML='<div class="msg">Invalid QR link. Shop ID is missing.</div>';return;}
+ if(qrCode&&!qrSecret){$('shopPanel').innerHTML='<div class="msg">Invalid QR code. Please scan the original sticker.</div>';return;}
+ const data=await fetchShopInfo();
+ if(!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
+ shop=data;shopId=data.id||null;
+ if(!shop.id){$('shopPanel').innerHTML='<div class="eyebrow">ROYAL REWARD CARD</div><h2 class="shopname">'+esc(qrCode||'Pre-made QR')+'</h2>';showInactive();return;}
  $('shopPanel').innerHTML='<div class="eyebrow">WELCOME TO</div><h2 class="shopname">'+esc(shop.name)+'</h2><span class="category">'+esc(shop.category||'Business')+(shop.sub_category?' • '+esc(shop.sub_category):'')+'</span><p class="address">'+esc(shop.address||'')+'</p>';
  if(!shop.plan_active){showInactive();return;}
  renderOffer();
@@ -86,8 +93,8 @@ function renderOffer(){
 }
 async function refreshCard(){
  const [scansRes,rewardsRes]=await Promise.all([
-  sb.from('scans').select('scanned_at').eq('shop_id',shopId).order('scanned_at',{ascending:true}),
-  sb.from('rewards').select('claimed_at').eq('shop_id',shopId).order('claimed_at',{ascending:true})
+  sb.from('scans').select('scanned_at').eq('shop_id',shopId).eq('customer_id',user.id).order('scanned_at',{ascending:true}),
+  sb.from('rewards').select('claimed_at').eq('shop_id',shopId).eq('customer_id',user.id).order('claimed_at',{ascending:true})
  ]);
  if(scansRes.error)throw scansRes.error;if(rewardsRes.error)throw rewardsRes.error;
  const scans=scansRes.data||[],rewards=rewardsRes.data||[];
@@ -156,6 +163,6 @@ async function attemptStamp(){
 }
 $('phoneForm').addEventListener('submit',e=>{e.preventDefault();linkPhone($('phone').value);});
 (async()=>{
- try{await loadShop();setInterval(async()=>{try{const {data,error}=await sb.rpc('customer_shop_info',{p_shop:shopId});if(error||!data)return;shop=data;if(!shop.plan_active){showInactive();return;}renderOffer();if(user)await refreshCard();}catch(_){/* keep the last verified card visible during a temporary network issue */}},30000);}catch(e){$('shopPanel').innerHTML='<div class="msg">'+esc(e.message||'Could not load shop.')+'</div>';}
+ try{await loadShop();setInterval(async()=>{try{const data=await fetchShopInfo();if(!data)return;shop=data;shopId=data.id||shopId;if(!shop.id||!shop.plan_active){showInactive();return;}renderOffer();if(user)await refreshCard();}catch(_){/* keep the last verified card visible during a temporary network issue */}},30000);}catch(e){$('shopPanel').innerHTML='<div class="msg">'+esc(e.message||'Could not load shop.')+'</div>';}
 })();
 </script></body></html>

@@ -74,7 +74,8 @@ async function saveOffer(e){
  e.preventDefault();const b=e.submitter;b.disabled=true;$('offerMessage').textContent='Saving offer…';
  try{const {data,error}=await sb.rpc('owner_pin_update_offer',{p_session:sessionToken,p_reward_type:$('offerType').value,p_reward_text:$('offerTitle').value.trim(),p_offer_description:$('offerDescription').value.trim(),p_reward_after:Number($('offerRequired').value)});if(error)throw error;$('offerMessage').textContent=data?.message||'Offer updated.';await init();}
  catch(err){$('offerMessage').textContent=err.message||'Could not save offer.';b.disabled=false;}
-}\nasync function changePin(e){
+}
+async function changePin(e){
  e.preventDefault();const b=e.submitter;b.disabled=true;$('pinMessage').textContent='';
  try{const {data,error}=await sb.rpc('owner_pin_change',{p_session:sessionToken,p_old_pin:$('oldPin').value,p_new_pin:$('newPin').value});if(error)throw error;
  $('pinMessage').textContent=data?.message||'PIN changed successfully.';$('oldPin').value='';$('newPin').value='';

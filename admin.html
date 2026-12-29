@@ -85,13 +85,15 @@ async function loadData(){
  const {data:admin,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(adminError)throw adminError;if(!admin){$('identity').textContent='Access denied';$('shops').innerHTML='<div class="notice">This account is not an administrator. Sign in with the approved admin account.</div>';return;}
  $('identity').textContent='Signed in: '+(user.email||'Admin account');
- const [shopRes,scanRes,profileRes]=await Promise.all([
-  sb.from('shops').select('id,name,owner_id,owner_phone,expires_on,category,sub_category,reward_after,created_at').order('created_at',{ascending:false}),
+ const [shopRes,scanRes,profileRes,phoneRes]=await Promise.all([
+  sb.from('shops').select('id,name,owner_id,expires_on,category,sub_category,reward_after,created_at').order('created_at',{ascending:false}),
   sb.from('scans').select('shop_id,customer_id,scanned_at').order('scanned_at',{ascending:false}).limit(5000),
-  sb.from('profiles').select('user_id,full_name')
+  sb.from('profiles').select('user_id,full_name'),
+  sb.rpc('admin_shop_owner_phones')
  ]);
- if(shopRes.error)throw shopRes.error;if(scanRes.error)throw scanRes.error;
- allShops=shopRes.data||[];allScans=scanRes.data||[];allProfiles=profileRes.error?[]:(profileRes.data||[]);
+ if(shopRes.error)throw shopRes.error;if(scanRes.error)throw scanRes.error;if(phoneRes.error)throw phoneRes.error;
+ const ownerPhones=Object.fromEntries((phoneRes.data||[]).map(x=>[x.shop_id,x.owner_phone]));
+ allShops=(shopRes.data||[]).map(s=>({...s,owner_phone:ownerPhones[s.id]||''}));allScans=scanRes.data||[];allProfiles=profileRes.error?[]:(profileRes.data||[]);
  stats();renderShops();renderActivity();
 }
 $('search').addEventListener('input',renderShops);$('categoryFilter').addEventListener('change',renderShops);

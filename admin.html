@@ -136,7 +136,7 @@ function renderShops(){
   return match&&(!cat||s.category===cat)&&(!q||hay.includes(q));
  });
  $('shops').innerHTML=arr.length?arr.map(s=>{
-  const st=status(s),p=s.plan_duration_months?s.plan_duration_months+' Months':'Not activated',planActive=!!s.is_active&&!!s.expires_on&&s.expires_on>=today();
+  const st=status(s),planActive=!!s.is_active&&!!s.expires_on&&s.expires_on>=today(),p=s.plan_duration_months?s.plan_duration_months+' Month(s)':(planActive?'1 Month':'Not activated');
   return '<article class="shop"><div class="shophead"><div><div class="shopname">'+esc(s.name)+'</div><div class="meta">Shop ID: '+esc(s.shop_code||s.id)+'</div></div><span class="pill '+st[1]+'">'+st[0]+'</span></div>'+
    '<div class="meta"><b>Owner:</b> '+esc(s.owner_name||'—')+' · '+esc(s.owner_phone||'—')+'</div>'+
    '<div class="meta"><b>Address:</b> '+esc(s.address||'—')+'</div>'+
@@ -249,7 +249,7 @@ function renderQrs(){
    (shop?' · <b>Plan:</b> <span class="'+(planActive?'greenTxt':'redTxt')+'">'+(planActive?'Active':'Expired')+'</span><br><b>Expiry:</b> '+dateIST(shop.expires_on):'')+'</div>'+
    '<div class="qr" id="slotQr'+i+'"></div><div class="actions" style="justify-content:center">'+
    (shop?'<button class="btn dark small" data-unassign="'+i+'">Remove QR Assignment</button>':'<button class="btn danger small" data-deleteqr="'+i+'">Delete Blank QR</button>')+'</div>'+
-   '<div class="field" style="text-align:left"><label>Assign QR to shop</label><select id="assign'+i+'"><option value="">Choose shop…</option>'+shops.filter(x=>!x.archived_at).map(x=>'<option value="'+x.id+'" '+(x.id===s.shop_id?'selected':'')+'>'+esc(x.name)+' · '+esc(x.shop_code||x.id)+' · Access: '+(x.is_active?'Active':'Deactivated')+' · Plan: '+((x.expires_on&&x.expires_on>=today())?'Active':'Expired')+'</option>').join('')+'</select></div>'+
+   '<div class="field" style="text-align:left"><label>Assign QR to shop</label><select id="assign'+i+'"><option value="">Choose shop…</option>'+shops.filter(x=>!x.archived_at).map(x=>'<option value="'+x.id+'" '+(x.id===s.shop_id?'selected':'')+'>'+esc(x.name)+' · '+esc(x.shop_code||x.id)+' · Access: '+(x.is_active?'Active':'Deactivated')+' · Plan: '+((x.is_active&&x.expires_on&&x.expires_on>=today())?'Active':'Expired')+'</option>').join('')+'</select></div>'+
    '<button class="btn red small" data-assign="'+i+'">Save QR Assignment</button>'+
    '<div class="actions" style="justify-content:center"><button class="btn dark small" data-choice-edit="'+i+'">Edit Selected Shop</button><button class="btn green small" data-choice-start="'+i+'">QR Active</button><button class="btn danger small" data-choice-expire="'+i+'">QR Deactivated</button></div>'+
    (shop?'<div class="meta">Current assigned shop controls:</div><div class="actions"><button class="btn green small" data-qr-start="'+shop.id+'">Activate QR / Start Plan</button><button class="btn danger small" data-qr-expire="'+shop.id+'">Deactivate QR / Expire Plan</button><button class="btn dark small" data-qr-edit="'+shop.id+'">Edit Shop / Plan</button></div>':'')+'</article>';

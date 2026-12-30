@@ -28,7 +28,7 @@ html{scroll-behavior:smooth}button,a,input,select,textarea{-webkit-tap-highlight
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const params=new URLSearchParams(location.search),rawShop=params.get('shop'),qrCode=params.get('code')||(/^SHOP[0-9]+$/i.test(rawShop||'')?rawShop:null),qrSecret=params.get('key');let shopId=qrCode?null:rawShop;
 const $=id=>document.getElementById(id),PHONE_KEY='rrc_customer_phone';
-let shop=null,user=null,phone='',scanAttempted=false,cooldownUntil=null,timer=null,card={count:0,required:5,lastActivity:null};
+let shop=null,user=null,phone='',scanAttempted=false,cooldownUntil=null,timer=null,card={count:0,required:5,lastActivity:null,history:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const offerLabel=t=>({free_item:'Free Item',discount:'Discount',custom_offer:'Custom Offer'}[t]||'Special Offer');
 function message(el,text){$(el).textContent=text;}
@@ -72,7 +72,7 @@ async function loadShop(){
  const data=await fetchShopInfo();
  if(!data){$('shopPanel').innerHTML='<div class="msg">Could not find this shop. Please scan its latest QR code.</div>';return;}
  shop=data;shopId=data.id||null;
- $('cooldownPolicy').textContent=shopId==='eb6d9b1b-1075-4f97-a0fb-95705425544c'?'DEMO MODE: one stamp every 10 seconds for this shop only · Other shops: 12 hours':'One stamp per shop every 12 hours · Terms apply';
+ $('cooldownPolicy').textContent='One verified stamp per shop every 12 hours · Terms apply';
  if(!shop.id){$('shopPanel').innerHTML='<div class="eyebrow">ROYAL REWARD CARD</div><h2 class="shopname">'+esc(qrCode||'Pre-made QR')+'</h2>';showInactive();return;}
  const mapQuery=encodeURIComponent([shop.name,shop.address].filter(Boolean).join(', '));
  const visitButton=shop.address?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+mapQuery+'" target="_blank" rel="noopener">📍 Visit Shop — Get Directions</a>':'';
@@ -135,16 +135,19 @@ async function refreshCard(){
  const lastScan=validScans.length?new Date(validScans[validScans.length-1].scanned_at).getTime():0;
  const rewardTime=rewards.length?new Date(rewards[rewards.length-1].claimed_at).getTime():0;
  const lastActivity=Math.max(lastScan,rewardTime)||null;
- card={count:validScans.length,required:Math.max(1,Number(shop.reward_after)||5),lastActivity};
- const cooldownMs=shopId==='eb6d9b1b-1075-4f97-a0fb-95705425544c'?10*1000:12*60*60*1000;
+ const history=[...scans.map(x=>({type:'stamp',at:x.scanned_at})),...rewards.map(x=>({type:'reward',at:x.claimed_at}))].sort((a,b)=>new Date(b.at)-new Date(a.at));
+ card={count:validScans.length,required:Math.max(1,Number(shop.reward_after)||5),lastActivity,history};
+ const cooldownMs=12*60*60*1000;
  cooldownUntil=lastActivity?new Date(lastActivity+cooldownMs).toISOString():null;
  renderCard();
 }
+function formatActivityDate(value){try{return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(value));}catch(_){return '—';}}
 function renderCard(){
  $('cardPanel').classList.remove('hidden');
  const n=card.required,count=Math.min(card.count,n),remaining=Math.max(0,n-count),unlocked=count>=n;
  let slots='';for(let i=1;i<=n;i++)slots+='<div class="stamp '+(i<=count?'earned':'')+'">'+(i<=count?'<strong>✓</strong><small>STAMP</small>':'<strong>'+i+'</strong><small>VISIT</small>')+'</div>';
- $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p><p class="hint">Registered mobile: <b>'+esc(phone)+'</b></p>'+(qrSecret&&!unlocked?'<button class="btn" id="verifyVisit">Verify Visit & Add Stamp</button>':''); 
+ const activity=card.history.slice(0,8).map(item=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #49343c"><span><b style="color:'+(item.type==='reward'?'var(--gold2)':'var(--green)')+'">'+(item.type==='reward'?'🏆 Reward unlocked':'✓ Stamp collected')+'</b><br><small class="muted">'+formatActivityDate(item.at)+'</small></span><span class="category">'+(item.type==='reward'?'REWARD':'STAMP')+'</span></div>').join('');
+ $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p><p class="hint">Registered mobile: <b>'+esc(phone)+'</b></p>'+(qrSecret&&!unlocked?'<button class="btn" id="verifyVisit">Verify Visit & Add Stamp</button>':'')+'<div style="margin-top:20px"><div class="stamptitle"><h2>RECENT ACTIVITY</h2><span class="count">'+card.history.length+' TOTAL</span></div>'+(activity||'<p class="hint">No stamps collected yet. Visit the shop and verify your first purchase.</p>')+'</div><p class="hint" style="margin-top:14px">Your reward progress is saved to your customer account. Show your phone number to the shop owner if you need help.</p>'; 
  if($('verifyVisit'))$('verifyVisit').onclick=attemptStamp;
  if(unlocked){
   $('statusPanel').classList.remove('hidden');

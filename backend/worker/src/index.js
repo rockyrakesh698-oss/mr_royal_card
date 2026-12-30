@@ -32,19 +32,6 @@ export default {
     if(!rows.length) return reply(env,{error:"Shop QR is not active"},404);
     return reply(env,{shop:rows[0]});
    }
-   if(url.pathname==="/api/customer/summary" && request.method==="POST") {
-    const body=await readJson(request);
-    if(!body || !validPhone(body.phone) || !body.shopId) return reply(env,{error:"Valid phone and shop are required"},400);
-    const sql=sqlFor(env);
-    const rows=await sql`
-     select c.id as customer_id,c.display_name,coalesce(sum(t.stamps),0)::int as total_stamps,
-      coalesce((select p.stamps_required from loyalty_programs p where p.shop_id=${body.shopId}::uuid),5) as stamps_required
-     from customers c left join stamp_transactions t on t.customer_id=c.id and t.shop_id=${body.shopId}::uuid
-     where c.phone=${body.phone} group by c.id
-    `;
-    if(!rows.length) return reply(env,{customer:null,totalStamps:0});
-    return reply(env,{customer:rows[0]});
-   }
    return reply(env,{error:"Not found"},404);
   } catch(error) {
    console.error("RRC API error",error?.message||error);

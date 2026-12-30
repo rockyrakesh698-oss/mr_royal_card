@@ -1,0 +1,7 @@
+name = "royal-reward-card-api"
+main = "src/index.js"
+compatibility_date = "2026-12-30"
+compatibility_flags = ["nodejs_compat"]
+[vars]
+APP_ENV = "production"
+ALLOWED_ORIGIN = "https://rockyrakesh698-oss.github.io"

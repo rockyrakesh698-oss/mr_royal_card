@@ -106,9 +106,7 @@ export default {
         if (!rows.length || !rows[0].active) return reply(env, { error: "Invalid login details." }, 401);
         const [salt, stored] = rows[0].pin_hash.split(".");
         const supplied = await hashPin(body.pin, salt);
-        if (stored.length !== supplied.length || !crypto.subtle.timingSafeEqual) {
-          // Compare fixed-length encoded hashes without returning account-existence details.
-        }
+        if (stored.length !== supplied.length) return reply(env, { error: "Invalid login details." }, 401);
         let diff = 0;
         for (let i = 0; i < stored.length; i++) diff |= stored.charCodeAt(i) ^ supplied.charCodeAt(i);
         if (diff !== 0) return reply(env, { error: "Invalid login details." }, 401);

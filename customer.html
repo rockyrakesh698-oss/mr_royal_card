@@ -135,16 +135,19 @@ async function refreshCard(){
  const lastScan=validScans.length?new Date(validScans[validScans.length-1].scanned_at).getTime():0;
  const rewardTime=rewards.length?new Date(rewards[rewards.length-1].claimed_at).getTime():0;
  const lastActivity=Math.max(lastScan,rewardTime)||null;
- const history=[...scans.map(x=>({type:'stamp',at:x.scanned_at})),...rewards.map(x=>({type:'reward',at:x.claimed_at}))].sort((a,b)=>new Date(b.at)-new Date(a.at));\n card={count:validScans.length,required:Math.max(1,Number(shop.reward_after)||5),lastActivity,history};
+ const history=[...scans.map(x=>({type:'stamp',at:x.scanned_at})),...rewards.map(x=>({type:'reward',at:x.claimed_at}))].sort((a,b)=>new Date(b.at)-new Date(a.at));
+ card={count:validScans.length,required:Math.max(1,Number(shop.reward_after)||5),lastActivity,history};
  const cooldownMs=12*60*60*1000;
  cooldownUntil=lastActivity?new Date(lastActivity+cooldownMs).toISOString():null;
  renderCard();
 }
+function formatActivityDate(value){try{return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(value));}catch(_){return '—';}}
 function renderCard(){
  $('cardPanel').classList.remove('hidden');
  const n=card.required,count=Math.min(card.count,n),remaining=Math.max(0,n-count),unlocked=count>=n;
  let slots='';for(let i=1;i<=n;i++)slots+='<div class="stamp '+(i<=count?'earned':'')+'">'+(i<=count?'<strong>✓</strong><small>STAMP</small>':'<strong>'+i+'</strong><small>VISIT</small>')+'</div>';
- $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p><p class="hint">Registered mobile: <b>'+esc(phone)+'</b></p>'+(qrSecret&&!unlocked?'<button class="btn" id="verifyVisit">Verify Visit & Add Stamp</button>':''); 
+ const activity=card.history.slice(0,8).map(item=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #49343c"><span><b style="color:'+(item.type==='reward'?'var(--gold2)':'var(--green)')+'">'+(item.type==='reward'?'🏆 Reward unlocked':'✓ Stamp collected')+'</b><br><small class="muted">'+formatActivityDate(item.at)+'</small></span><span class="category">'+(item.type==='reward'?'REWARD':'STAMP')+'</span></div>').join('');
+ $('cardPanel').innerHTML='<div class="stamptitle"><h2>YOUR DIGITAL STAMP CARD</h2><span class="count">'+count+' / '+n+'</span></div><div class="stampgrid">'+slots+'</div><div class="progress"><span style="width:'+Math.round(count/n*100)+'%"></span></div><p class="remaining">'+(unlocked?'All stamps collected. Your reward is ready!':remaining+' more '+(remaining===1?'visit':'visits')+' to unlock your reward!')+'</p><p class="hint">Registered mobile: <b>'+esc(phone)+'</b></p>'+(qrSecret&&!unlocked?'<button class="btn" id="verifyVisit">Verify Visit & Add Stamp</button>':'')+'<div style="margin-top:20px"><div class="stamptitle"><h2>RECENT ACTIVITY</h2><span class="count">'+card.history.length+' TOTAL</span></div>'+(activity||'<p class="hint">No stamps collected yet. Visit the shop and verify your first purchase.</p>')+'</div><p class="hint" style="margin-top:14px">Your reward progress is saved to your customer account. Show your phone number to the shop owner if you need help.</p>'; 
  if($('verifyVisit'))$('verifyVisit').onclick=attemptStamp;
  if(unlocked){
   $('statusPanel').classList.remove('hidden');
